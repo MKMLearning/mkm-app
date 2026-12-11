@@ -1,0 +1,876 @@
+<!doctype html>
+<html lang="my">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f6b50">
+<title>MKM Admin</title>
+<style>
+:root{--green:#0f6b50;--deep:#084c3b;--mint:#eaf7f0;--gold:#d8b45a;--ink:#19352b;--red:#c0392b}
+*{box-sizing:border-box}
+body{margin:0;background:#f5faf6;color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans Myanmar",sans-serif}
+header{background:linear-gradient(135deg,var(--deep),var(--green));color:white;padding:20px 18px;border-radius:0 0 24px 24px}
+header h1{margin:0;font-size:22px} header p{margin:6px 0 0;opacity:.9;font-size:13px}
+main{max-width:680px;margin:auto;padding:14px}
+.card{background:white;border:1px solid #e1eee6;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 3px 12px #174c3010}
+button,.linkbtn{border:0;border-radius:12px;background:var(--green);color:white;padding:12px 15px;font-size:15px;font-weight:650;cursor:pointer;text-decoration:none;display:inline-block}
+button.secondary{background:var(--mint);color:var(--deep);border:1px solid #cce5d6}
+button.danger{background:#fdeceb;color:var(--red);border:1px solid #f3c1bd}
+button:disabled{opacity:.5}
+.small{font-size:13px;color:#597166}
+h2{font-size:19px;margin:0 0 8px} h3{font-size:16px;margin:14px 0 6px}
+label{display:block;font-size:14px;font-weight:700;margin:12px 0 4px}
+input[type=text],input[type=email],input[type=password],input[type=url],select,textarea{width:100%;border:1px solid #cfe3d6;border-radius:12px;padding:12px;font-size:15px;font-family:inherit;background:#fbfffc;color:var(--ink)}
+textarea{min-height:90px;line-height:1.7}
+textarea.arabic{font-family:"Noto Naskh Arabic","Amiri",serif;font-size:22px;text-align:right;direction:rtl;line-height:1.9}
+input[type=file]{width:100%;font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.hidden{display:none!important}
+.status{background:#f4f8f5;border-radius:10px;padding:10px;font-size:13px;min-height:40px;margin:8px 0;color:#355c49}
+.status.err{background:#fdeceb;color:#8c2b21}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0}
+.tabs button{white-space:nowrap;padding:10px 13px;font-size:14px;background:var(--mint);color:var(--deep);border:1px solid #cce5d6}
+.tabs button.active{background:var(--green);color:white;border-color:var(--green)}
+.item{border:1px solid #e1eee6;border-radius:14px;padding:13px;margin:10px 0;background:#fbfffc}
+.item h3{margin:0 0 4px}
+.badge{display:inline-block;background:var(--mint);color:var(--deep);padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700}
+.badge.draft{background:#fdf3d7;color:#8a6d1a}
+.badge.pub{background:#dcf5e5;color:#1d6b3c}
+.progress{height:10px;background:#e3efe7;border-radius:6px;overflow:hidden;margin:8px 0}
+.progress>div{height:100%;background:var(--green);width:0%}
+.arabic-prev{font-family:"Noto Naskh Arabic","Amiri",serif;font-size:24px;line-height:1.9;text-align:right;color:#123e2d}
+audio,video{width:100%;margin:8px 0}
+.thumb{width:100%;border-radius:12px;margin:8px 0}
+.modal{position:fixed;inset:0;background:#0008;display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}
+.modal .box{background:white;border-radius:18px;padding:20px;max-width:420px;width:100%}
+footer{text-align:center;color:#71857a;font-size:12px;padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <h1>MKM Admin</h1>
+  <p>Muslim Kids Myanmar — Content စီမံခန့်ခွဲမှု</p>
+</header>
+<main>
+  <!-- Login -->
+  <section id="loginView">
+    <div class="card">
+      <h2>Admin ဝင်ရောက်ရန်</h2>
+      <p class="small">Admin အကောင့်နဲ့သာ ဝင်နိုင်ပါတယ်။ Password ကို ဘယ်နေရာမှာမှ မသိမ်းထားပါ။</p>
+      <label>Email</label>
+      <input type="email" id="loginEmail" placeholder="admin@example.com" autocomplete="username">
+      <label>Password</label>
+      <input type="password" id="loginPass" placeholder="Password" autocomplete="current-password">
+      <div class="row"><button id="loginBtn" onclick="doLogin()">ဝင်ရောက်မည်</button></div>
+      <div class="status" id="loginStatus"></div>
+    </div>
+  </section>
+
+  <!-- Admin -->
+  <section id="adminView" class="hidden">
+    <div class="row" style="justify-content:space-between;align-items:center">
+      <span class="small" id="adminWho"></span>
+      <button class="secondary" onclick="doLogout()">ထွက်မည်</button>
+    </div>
+    <div class="tabs">
+      <button data-tab="duas" class="active" onclick="showTab('duas')">ဒုအာ</button>
+      <button data-tab="lessons" onclick="showTab('lessons')">သင်ခန်းစာ</button>
+      <button data-tab="videos" onclick="showTab('videos')">ဗီဒီယို</button>
+      <button data-tab="quizzes" onclick="showTab('quizzes')">Quiz</button>
+      <button data-tab="backup" onclick="showTab('backup')">Backup</button>
+    </div>
+    <div class="status" id="adminStatus"></div>
+
+    <!-- Duas -->
+    <div id="tab-duas" class="tabpage">
+      <div class="card">
+        <div class="row"><button onclick="newDua()">+ ဒုအာအသစ်ထည့်မည်</button></div>
+        <div id="duaList"></div>
+      </div>
+      <div id="duaForm" class="card hidden">
+        <h2 id="duaFormTitle">ဒုအာအသစ်</h2>
+        <label>ခေါင်းစဉ် (မြန်မာ)</label><input type="text" id="dTitle" placeholder="ဥပမာ — အစာမစားမီ">
+        <label>အမျိုးအစား</label>
+        <input type="text" id="dCategory" list="duaCats" placeholder="ဥပမာ — နေ့စဉ်">
+        <datalist id="duaCats"><option value="နေ့စဉ်"></option><option value="အစာ"></option><option value="အိပ်"></option><option value="ခရီး"></option><option value="ဝတ်ပြု"></option></datalist>
+        <label>Arabic စာသား</label><textarea id="dArabic" class="arabic" lang="ar" dir="rtl" placeholder="بِسْمِ اللَّهِ"></textarea>
+        <label>မြန်မာအသံထွက်</label><input type="text" id="dPron" placeholder="ဗစ်စမိလ္လာဟ်">
+        <label>အဓိပ္ပာယ် (မြန်မာ)</label><textarea id="dMeaning" placeholder="အလ္လာဟ်အရှင်မြတ်၏ နာမတော်ဖြင့်။"></textarea>
+        <label>အသံ MP3 ဖိုင် (ဖုန်းထဲက ရွေးပါ)</label>
+        <input type="file" id="dAudioFile" accept="audio/mpeg,audio/mp3" onchange="previewDuaAudio()">
+        <div class="progress hidden" id="dAudioProg"><div></div></div>
+        <audio id="dAudioPrev" controls preload="none" playsinline class="hidden"></audio>
+        <p class="small" id="dAudioName"></p>
+        <div class="card" style="background:#f4f8f5">
+          <h3>Preview</h3>
+          <div id="dPreview"><p class="small">ဖြည့်ထားတဲ့ အချက်အလက်တွေ ဒီမှာ ပေါ်ပါမယ်။</p></div>
+        </div>
+        <div class="row">
+          <button class="secondary" onclick="saveDua('draft')">Draft သိမ်းမည်</button>
+          <button onclick="saveDua('published')">Publish လုပ်မည်</button>
+          <button class="secondary" onclick="hideDuaForm()">မလုပ်တော့ပါ</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lessons -->
+    <div id="tab-lessons" class="tabpage hidden">
+      <div class="card">
+        <div class="row"><button onclick="newLesson()">+ သင်ခန်းစာအသစ်ထည့်မည်</button></div>
+        <div id="lessonList"></div>
+      </div>
+      <div id="lessonForm" class="card hidden">
+        <h2 id="lessonFormTitle">သင်ခန်းစာအသစ်</h2>
+        <label>ခေါင်းစဉ်</label><input type="text" id="lTitle">
+        <label>အမျိုးအစား</label><input type="text" id="lCategory" placeholder="ဥပမာ — အခြေခံ">
+        <label>စာသား</label><textarea id="lBody" style="min-height:160px" placeholder="သင်ခန်းစာ စာသားရေးပါ။"></textarea>
+        <label>ပုံ (JPG / PNG)</label><input type="file" id="lImageFile" accept="image/jpeg,image/png" onchange="previewLessonImage()">
+        <img id="lImagePrev" class="thumb hidden" alt="">
+        <label>တွဲဖက်ဖိုင် (PDF)</label><input type="file" id="lFile" accept="application/pdf">
+        <p class="small" id="lFileName"></p>
+        <div class="progress hidden" id="lProg"><div></div></div>
+        <div class="row">
+          <button class="secondary" onclick="saveLesson('draft')">Draft သိမ်းမည်</button>
+          <button onclick="saveLesson('published')">Publish လုပ်မည်</button>
+          <button class="secondary" onclick="hideLessonForm()">မလုပ်တော့ပါ</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Videos -->
+    <div id="tab-videos" class="tabpage hidden">
+      <div class="card">
+        <div class="row"><button onclick="newVideo()">+ ဗီဒီယိုအသစ်ထည့်မည်</button></div>
+        <div id="videoList"></div>
+      </div>
+      <div id="videoForm" class="card hidden">
+        <h2 id="videoFormTitle">ဗီဒီယိုအသစ်</h2>
+        <label>ခေါင်းစဉ်</label><input type="text" id="vTitle">
+        <label>ရှင်းလင်းချက်</label><textarea id="vDesc"></textarea>
+        <label>YouTube Video Link (Unlisted)</label><div class="row"><input type="url" id="vUrl" placeholder="https://www.youtube.com/watch?v=..." oninput="previewYouTube()" style="flex:1;min-width:0"><button class="secondary" type="button" onclick="clearVideoUrl()">✕</button></div>
+        <p class="small">YouTube app မှာ ဗီဒီယိုကို <b>Unlisted</b> အဖြစ် တင်ပြီး link ကို ဒီမှာ ကူးထည့်ပါ။ Public မထားပါနဲ့။</p>
+        <div id="vYtPrevWrap" class="hidden"><iframe id="vYtPrev" width="100%" height="200" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+        <label>Thumbnail ပုံ (JPG / PNG)</label><input type="file" id="vThumbFile" accept="image/jpeg,image/png" onchange="previewVideoThumb()">
+        <img id="vThumbPrev" class="thumb hidden" alt="">
+        <button class="secondary hidden" id="vThumbClearBtn" type="button" onclick="clearVideoThumb()">✕ Thumbnail ဖျက်မည်</button>
+        <div class="progress hidden" id="vProg"><div></div></div>
+        <div class="row">
+          <button class="secondary" onclick="saveVideo('draft')">Draft သိမ်းမည်</button>
+          <button onclick="saveVideo('published')">Publish လုပ်မည်</button>
+          <button class="secondary" onclick="hideVideoForm()">မလုပ်တော့ပါ</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quizzes -->
+    <div id="tab-quizzes" class="tabpage hidden">
+      <div class="card">
+        <div class="row"><button onclick="newQuiz()">+ Quiz အသစ်ထည့်မည်</button></div>
+        <div id="quizList"></div>
+      </div>
+      <div id="quizForm" class="card hidden">
+        <h2 id="quizFormTitle">Quiz အသစ်</h2>
+        <label>ခေါင်းစဉ်</label><input type="text" id="qTitle">
+        <label>အမျိုးအစား</label><input type="text" id="qCategory" placeholder="ဥပမာ — ဒုအာ">
+        <div id="qQuestions"></div>
+        <div class="row"><button class="secondary" onclick="addQuestionBlock()">+ မေးခွန်းထည့်မည်</button></div>
+        <div class="row">
+          <button class="secondary" onclick="saveQuiz('draft')">Draft သိမ်းမည်</button>
+          <button onclick="saveQuiz('published')">Publish လုပ်မည်</button>
+          <button class="secondary" onclick="hideQuizForm()">မလုပ်တော့ပါ</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Backup -->
+    <div id="tab-backup" class="tabpage hidden">
+      <div class="card">
+        <h2>Backup ထုတ်ယူခြင်း</h2>
+        <p class="small">ဒုအာ၊ သင်ခန်းစာ၊ ဗီဒီယို၊ Quiz အားလုံးကို JSON ဖိုင်အဖြစ် သိမ်းပါမယ်။ အသံဖိုင်/ပုံ/ဗီဒီယို ဖိုင်တွေကိုယ်တိုင်က Storage ထဲမှာ ရှိနေပြီး Backup ဖိုင်ထဲမှာ သူတို့ရဲ့ လင့်တွေ ပါပါတယ်။</p>
+        <div class="row"><button onclick="exportBackup()">Backup ဖိုင်ထုတ်ယူမည်</button></div>
+        <p class="small" id="backupInfo"></p>
+      </div>
+      <div class="card">
+        <h2>မူရင်း ဒုအာ ၆ ခု ထည့်သွင်းခြင်း</h2>
+        <p class="small">App မှာပါပြီးသား ဒုအာ ၆ ခုကို Database ထဲ ပထမဆုံးအကြိမ် ထည့်ဖို့ပါ။ Database ထဲမှာ ဒုအာရှိနေပြီဆိုရင် ထပ်မထည့်ပါဘူး။</p>
+        <div class="row"><button class="secondary" onclick="seedDuas()">မူရင်း ဒုအာ ၆ ခု ထည့်မည်</button></div>
+      </div>
+      <div class="card">
+        <h2>Backup ပြန်ထည့်ခြင်း (Restore)</h2>
+        <p class="small">Backup JSON ဖိုင်ကို ရွေးပါ။ ရှိပြီးသား Content တွေကို ဖျက်မပစ်ဘဲ အသစ်/အစားထိုး ပေါင်းထည့်ပါမယ်။ အတည်ပြုပြီးမှသာ လုပ်ပါမယ်။</p>
+        <input type="file" id="restoreFile" accept="application/json,.json">
+        <div class="row"><button class="secondary" onclick="restoreBackup()">Restore လုပ်မည်</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Confirm modal -->
+  <div id="confirmModal" class="modal hidden">
+    <div class="box">
+      <h2 id="confirmTitle">အတည်ပြုပါ</h2>
+      <p id="confirmText"></p>
+      <div class="row">
+        <button class="danger" id="confirmYes">လုပ်မည်</button>
+        <button class="secondary" onclick="closeConfirm()">မလုပ်တော့ပါ</button>
+      </div>
+    </div>
+  </div>
+</main>
+<footer>MKM Admin · Muslim Kids Myanmar</footer>
+<script src="config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+/* ============ Setup ============ */
+let db=null, auth=null, firebaseOK=false;
+function setStatus(t,isErr){const s=document.getElementById("adminStatus");s.textContent=t;s.classList.toggle("err",!!isErr)}
+function setLoginStatus(t,isErr){const s=document.getElementById("loginStatus");s.textContent=t;s.classList.toggle("err",!!isErr)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(m){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]})}
+function initFirebase(){
+ try{
+  const c=window.MKM_FIREBASE_CONFIG;
+  if(!c||!c.apiKey||c.apiKey==="PASTE_HERE"){setLoginStatus("Firebase config မဖြည့်ရသေးပါ။ config.js မှာ တန်ဖိုးတွေ ဖြည့်ပြီးမှ သုံးနိုင်ပါမယ်။",true);return false;}
+  if(!firebase.apps.length)firebase.initializeApp(c);
+  db=firebase.firestore();auth=firebase.auth();
+  firebaseOK=true;return true;
+ }catch(e){setLoginStatus("Firebase ချိတ်ဆက်မရပါ။ ("+e.message+")",true);return false;}
+}
+/* ============ Auth ============ */
+function doLogin(){
+ if(!firebaseOK&&!initFirebase())return;
+ const email=document.getElementById("loginEmail").value.trim();
+ const pass=document.getElementById("loginPass").value;
+ if(!email||!pass){setLoginStatus("Email နဲ့ Password ဖြည့်ပါ။",true);return;}
+ setLoginStatus("ဝင်ရောက်နေသည်…");
+ auth.signInWithEmailAndPassword(email,pass).catch(function(e){
+  setLoginStatus("ဝင်မရပါ။ Email / Password မှားနေပါတယ်။ ("+e.code+")",true);
+ });
+}
+function doLogout(){if(auth)auth.signOut()}
+function onAuth(user){
+ if(user&&user.email===window.MKM_ADMIN_EMAIL){
+  document.getElementById("loginView").classList.add("hidden");
+  document.getElementById("adminView").classList.remove("hidden");
+  document.getElementById("adminWho").textContent="ဝင်ထားသူ: "+user.email;
+  loadAllLists();
+ }else{
+  document.getElementById("adminView").classList.add("hidden");
+  document.getElementById("loginView").classList.remove("hidden");
+  if(user)setLoginStatus("ဒီ Email က Admin မဟုတ်ပါ။ ("+user.email+")",true);
+ }
+}
+/* ============ Tabs ============ */
+function showTab(name){
+ document.querySelectorAll(".tabs button").forEach(function(b){b.classList.toggle("active",b.dataset.tab===name)});
+ document.querySelectorAll(".tabpage").forEach(function(p){p.classList.add("hidden")});
+ document.getElementById("tab-"+name).classList.remove("hidden");
+}
+/* ============ Confirm modal ============ */
+let confirmFn=null;
+function askConfirm(title,text,fn){
+ document.getElementById("confirmTitle").textContent=title;
+ document.getElementById("confirmText").textContent=text;
+ document.getElementById("confirmModal").classList.remove("hidden");
+ confirmFn=fn;
+}
+function closeConfirm(){document.getElementById("confirmModal").classList.add("hidden");confirmFn=null}
+document.getElementById("confirmYes").onclick=function(){const fn=confirmFn;closeConfirm();if(fn)fn()};
+/* ============ Upload helper ============ */
+function checkFile(file,kind){
+ const L=window.MKM_UPLOAD_LIMITS||{};
+ const limits={audio:{types:["audio/mpeg","audio/mp3"],mb:L.audioMB||20,label:"MP3"},
+  image:{types:["image/jpeg","image/png"],mb:L.imageMB||5,label:"JPG/PNG"},
+  pdf:{types:["application/pdf"],mb:L.fileMB||10,label:"PDF"}};
+ const r=limits[kind];
+ if(!r.types.includes(file.type))return "ဖိုင်အမျိုးအစား မမှန်ပါ။ "+r.label+" ဖိုင်ပဲ တင်နိုင်ပါတယ်။";
+ if(file.size>r.mb*1024*1024)return "ဖိုင်က အရမ်းကြီးပါတယ်။ "+r.mb+" MB အောက်သာ တင်နိုင်ပါတယ်။ ("+(file.size/1024/1024).toFixed(1)+" MB)";
+ return null;
+}
+function uploadFile(file,folder,progEl){
+ return new Promise(function(resolve,reject){
+  const cl=window.MKM_CLOUDINARY||{};
+  if(!cl.cloudName||cl.cloudName==="PASTE_HERE"){reject(new Error("Cloudinary မချိတ်ရသေးပါ။ config.js မှာ cloudName ဖြည့်ပါ။"));return;}
+  const fd=new FormData();
+  fd.append("file",file);
+  function doUpload(){
+   const xhr=new XMLHttpRequest();
+   xhr.open("POST","https://api.cloudinary.com/v1_1/"+cl.cloudName+"/auto/upload");
+   xhr.upload.onprogress=function(e){if(e.lengthComputable&&progEl){progEl.classList.remove("hidden");progEl.firstElementChild.style.width=Math.round(e.loaded/e.total*100)+"%";}};
+   xhr.onload=function(){
+    try{
+     const r=JSON.parse(xhr.responseText);
+     if(xhr.status>=200&&xhr.status<300&&r.secure_url){
+      if(progEl)progEl.firstElementChild.style.width="100%";
+      resolve({url:r.secure_url,path:r.public_id||""});
+     }else{reject(new Error((r.error&&r.error.message)||("Upload မအောင်မြင်ပါ ("+xhr.status+")")));}
+    }catch(e){reject(new Error("Upload တုံ့ပြန်မှု ဖတ်မရပါ။"));}
+   };
+   xhr.onerror=function(){reject(new Error("အင်တာနက် ချိတ်ဆက်မှု မအောင်မြင်ပါ။"));};
+   xhr.send(fd);
+  }
+  if(cl.signUrl){
+   /* နည်း (A) Signed Upload — Worker က signature ထုတ်ပေးတယ်၊ Secret က browser ထဲ လုံးဝ မရောက်ဘူး */
+   fetch(cl.signUrl+"?folder="+encodeURIComponent(folder),{method:"GET"})
+    .then(function(res){return res.json()})
+    .then(function(s){
+     if(!s.signature||!s.timestamp||!s.api_key)throw new Error("Signature ရမလာပါ။");
+     fd.append("folder",s.folder||("mkm-app/"+folder));
+     if(s.allowed_formats)fd.append("allowed_formats",s.allowed_formats);
+     fd.append("api_key",s.api_key);
+     fd.append("timestamp",s.timestamp);
+     fd.append("signature",s.signature);
+     doUpload();
+    }).catch(function(e){reject(e)});
+  }else if(cl.uploadPreset){
+   /* နည်း (B) Unsigned preset — folder/format/size ကန့်သတ်ထားတဲ့ preset သုံးတယ် */
+   fd.append("folder",folder);
+   fd.append("upload_preset",cl.uploadPreset);
+   doUpload();
+  }else{reject(new Error("Cloudinary upload နည်းလမ်း မသတ်မှတ်ရသေးပါ။ config.js စစ်ပါ။"));}
+ });
+}
+function statusBadge(s){return s==="published"?'<span class="badge pub">Published</span>':'<span class="badge draft">Draft</span>'}
+async function toggleStatus(col,id,cur){
+ const next=cur==="published"?"draft":"published";
+ try{await db.collection(col).doc(id).update({status:next,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+  setStatus(next==="published"?"Publish လုပ်ပြီးပါပြီ။":"Draft ပြန်ပြောင်းပြီးပါပြီ။");loadAllLists();
+ }catch(e){setStatus("မအောင်မြင်ပါ။ ("+e.message+")",true)}
+}
+/* ============ Cloudinary file delete (via signing Worker) ============ */
+async function deleteCloudinaryFile(publicId,resourceType){
+ const cl=window.MKM_CLOUDINARY||{};
+ if(!publicId||!cl.signUrl)return; /* Worker မရှိရင် ဖိုင်က Cloudinary ထဲ ကျန်နေမယ် — Dashboard ကနေ ကိုယ်တိုင် ဖျက်ရမယ် */
+ try{
+  const res=await fetch(cl.signUrl,{method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({action:"destroy",public_id:publicId,resource_type:resourceType||"image"})});
+  const r=await res.json();if(!res.ok)throw new Error((r&&r.error)||("Delete မအောင်မြင်ပါ"));
+ }catch(e){setStatus("Cloudinary ဖိုင် ဖျက်မရပါ ("+e.message+") — Firestore data ကတော့ ဖျက်ပြီးပါပြီ။",true)}
+}
+async function deleteItem(col,id,label){
+ askConfirm("ဖျက်မှာလား","“"+label+"” ကို ဖျက်ပါမယ်။ ပြန်မရနိုင်ပါ။",async function(){
+  try{
+   const doc=await db.collection(col).doc(id).get();const d=doc.exists?doc.data():{};
+   await db.collection(col).doc(id).delete();
+   /* Firestore ဖျက်ပြီးမှ Cloudinary ဖိုင်တွေပါ ဖျက်မယ် (orphan မကျန်စေဖို့) */
+   const files=[];
+   if(d.audioPath)files.push([d.audioPath,"video"]);   /* MP3 က Cloudinary မှာ video အမျိုးအစားပါ */
+   if(d.imagePath)files.push([d.imagePath,"image"]);
+   if(d.filePath)files.push([d.filePath,"raw"]);       /* PDF */
+   if(d.thumbnailPath)files.push([d.thumbnailPath,"image"]);
+   for(const f of files){await deleteCloudinaryFile(f[0],f[1]);}
+   setStatus("ဖျက်ပြီးပါပြီ။");loadAllLists();}
+  catch(e){setStatus("ဖျက်မရပါ။ ("+e.message+")",true)}
+ });
+}
+function loadAllLists(){loadDuas();loadLessons();loadVideos();loadQuizzes()}
+
+/* ============ Duas ============ */
+let editingDuaId=null, duaAudioURL="", duaAudioPath="";
+async function loadDuas(){
+ const box=document.getElementById("duaList");if(!box)return;
+ try{
+  const snap=await db.collection("duas").orderBy("order").get();
+  if(snap.empty){box.innerHTML='<p class="small">ဒုအာ မရှိသေးပါ။ Backup tab ထဲက “မူရင်း ဒုအာ ၆ ခု ထည့်မည်” ကို နှိပ်ပါ။</p>';return;}
+  const docs=[];snap.forEach(function(doc){docs.push({id:doc.id,d:doc.data()})});
+  let h="";
+  docs.forEach(function(item,i){const d=item.d;
+   h+='<div class="item"><h3>'+(i+1)+'. '+esc(d.title)+' '+statusBadge(d.status)+'</h3>'
+   +'<p class="small">'+esc(d.category||"")+' · '+(d.audioUrl?"အသံရှိ":"အသံမရှိ")+'</p>'
+   +'<div class="row"><button class="secondary" onclick="moveDua(\''+item.id+'\',-1)"'+(i===0?' disabled':"")+'>↑ အပေါ်</button>'
+   +'<button class="secondary" onclick="moveDua(\''+item.id+'\',1)"'+(i===docs.length-1?' disabled':"")+'>↓ အောက်</button>'
+   +'<button class="secondary" onclick="editDua(\''+item.id+'\')">ပြင်မည်</button>'
+   +'<button class="secondary" onclick="toggleStatus(\'duas\',\''+item.id+'\',\''+d.status+'\')">'+(d.status==="published"?"Draft ပြန်ပြောင်းမည်":"Publish လုပ်မည်")+'</button>'
+   +'<button class="danger" onclick="deleteItem(\'duas\',\''+item.id+'\',\''+esc(d.title).replace(/'/g,"")+'\')">ဖျက်မည်</button></div></div>';
+  });
+  box.innerHTML=h;
+ }catch(e){box.innerHTML='<p class="small">ဖတ်မရပါ။ ('+esc(e.message)+')</p>'}
+}
+async function moveDua(id,dir){
+ try{
+  const snap=await db.collection("duas").orderBy("order").get();
+  const docs=[];snap.forEach(function(doc){docs.push({id:doc.id,order:doc.data().order})});
+  const i=docs.findIndex(function(x){return x.id===id});
+  const j=i+dir;
+  if(i<0||j<0||j>=docs.length)return;
+  const batch=db.batch();
+  batch.update(db.collection("duas").doc(docs[i].id),{order:docs[j].order,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+  batch.update(db.collection("duas").doc(docs[j].id),{order:docs[i].order,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+  await batch.commit();
+  loadDuas();
+ }catch(e){setStatus("ရွှေ့မရပါ။ ("+e.message+")",true)}
+}
+function newDua(){
+ editingDuaId=null;duaAudioURL="";duaAudioPath="";
+ ["dTitle","dCategory","dArabic","dPron","dMeaning"].forEach(function(i){document.getElementById(i).value=""});
+ document.getElementById("dAudioFile").value="";document.getElementById("dAudioName").textContent="";
+ document.getElementById("dAudioPrev").classList.add("hidden");
+ document.getElementById("duaFormTitle").textContent="ဒုအာအသစ်";
+ document.getElementById("duaForm").classList.remove("hidden");
+ updateDuaPreview();
+}
+async function editDua(id){
+ try{
+  const doc=await db.collection("duas").doc(id).get();if(!doc.exists)return;
+  const d=doc.data();editingDuaId=id;duaAudioURL=d.audioUrl||"";duaAudioPath=d.audioPath||"";
+  document.getElementById("dTitle").value=d.title||"";
+  document.getElementById("dCategory").value=d.category||"";
+  document.getElementById("dArabic").value=d.arabic||"";
+  document.getElementById("dPron").value=d.pronunciation||"";
+  document.getElementById("dMeaning").value=d.meaning||"";
+  document.getElementById("dAudioFile").value="";
+  document.getElementById("dAudioName").textContent=d.audioUrl?"အသံဖိုင် ရှိပြီးသား (အသစ်ရွေးမှ အစားထိုးပါမယ်)":"အသံဖိုင် မရှိပါ";
+  const prev=document.getElementById("dAudioPrev");
+  if(d.audioUrl){prev.src=d.audioUrl;prev.classList.remove("hidden")}else prev.classList.add("hidden");
+  document.getElementById("duaFormTitle").textContent="ဒုအာပြင်ဆင်ခြင်း";
+  document.getElementById("duaForm").classList.remove("hidden");
+  updateDuaPreview();
+  window.scrollTo(0,document.getElementById("duaForm").offsetTop);
+ }catch(e){setStatus("ဖွင့်မရပါ။ ("+e.message+")",true)}
+}
+function hideDuaForm(){document.getElementById("duaForm").classList.add("hidden")}
+function previewDuaAudio(){
+ const f=document.getElementById("dAudioFile").files[0];if(!f)return;
+ const err=checkFile(f,"audio");
+ if(err){setStatus(err,true);document.getElementById("dAudioFile").value="";return;}
+ setStatus("");
+ document.getElementById("dAudioName").textContent="ရွေးထားသောဖိုင်: "+f.name+" ("+(f.size/1024).toFixed(0)+" KB)";
+ const prev=document.getElementById("dAudioPrev");
+ prev.src=URL.createObjectURL(f);prev.classList.remove("hidden");
+}
+function updateDuaPreview(){
+ const t=document.getElementById("dTitle").value, a=document.getElementById("dArabic").value,
+  p=document.getElementById("dPron").value, m=document.getElementById("dMeaning").value;
+ document.getElementById("dPreview").innerHTML="<h3>"+esc(t||"—")+"</h3>"
+  +'<div class="arabic-prev" lang="ar" dir="rtl">'+esc(a||"")+"</div>"
+  +"<p><b>အသံထွက်:</b> "+esc(p||"")+"</p><p><b>အဓိပ္ပာယ်:</b> "+esc(m||"")+"</p>";
+}
+["dTitle","dArabic","dPron","dMeaning"].forEach(function(i){document.getElementById(i).addEventListener("input",updateDuaPreview)});
+async function saveDua(status){
+ const title=document.getElementById("dTitle").value.trim();
+ const arabic=document.getElementById("dArabic").value.trim();
+ const pron=document.getElementById("dPron").value.trim();
+ const meaning=document.getElementById("dMeaning").value.trim();
+ const category=document.getElementById("dCategory").value.trim();
+ if(!title||!arabic||!pron||!meaning){setStatus("ခေါင်းစဉ်၊ Arabic၊ အသံထွက်၊ အဓိပ္ပာယ် အားလုံး ဖြည့်ပါ။",true);return;}
+ setStatus("သိမ်းနေသည်…");
+ try{
+  let audioURL=duaAudioURL, audioPath=duaAudioPath;
+  const f=document.getElementById("dAudioFile").files[0];
+  if(f){
+   const err=checkFile(f,"audio");if(err){setStatus(err,true);return;}
+   const up=await uploadFile(f,"audio",document.getElementById("dAudioProg"));
+   audioURL=up.url;audioPath=up.path;
+  }
+  const data={title:title,category:category,arabic:arabic,pronunciation:pron,meaning:meaning,
+   audioUrl:audioURL,audioPath:audioPath,status:status,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+  if(editingDuaId){await db.collection("duas").doc(editingDuaId).update(data);}
+  else{
+   data.order=Date.now();data.createdAt=firebase.firestore.FieldValue.serverTimestamp();
+   await db.collection("duas").add(data);
+  }
+  setStatus(status==="published"?"Publish လုပ်ပြီး App မှာ ပေါ်ပါပြီ။":"Draft သိမ်းပြီးပါပြီ။");
+  hideDuaForm();loadDuas();
+ }catch(e){setStatus("သိမ်းမရပါ။ ("+e.message+")",true)}
+}
+/* ============ Lessons ============ */
+let editingLessonId=null, lessonImageURL="", lessonImagePath="", lessonFileURL="", lessonFileName="", lessonFilePath="";
+async function loadLessons(){
+ const box=document.getElementById("lessonList");if(!box)return;
+ try{
+  const snap=await db.collection("lessons").orderBy("order").get();
+  if(snap.empty){box.innerHTML='<p class="small">သင်ခန်းစာ မရှိသေးပါ။</p>';return;}
+  const docs=[];snap.forEach(function(doc){docs.push({id:doc.id,d:doc.data()})});
+  let h="";
+  docs.forEach(function(item,i){const d=item.d;
+   h+='<div class="item"><h3>'+(i+1)+'. '+esc(d.title)+' '+statusBadge(d.status)+'</h3><p class="small">'+esc(d.category||"")+'</p>'
+   +'<div class="row"><button class="secondary" onclick="moveLesson(\''+item.id+'\',-1)"'+(i===0?' disabled':"")+'>\u2191 အပေါ်</button>'
+   +'<button class="secondary" onclick="moveLesson(\''+item.id+'\',1)"'+(i===docs.length-1?' disabled':"")+'>\u2193 အောက်</button>'
+   +'<button class="secondary" onclick="editLesson(\''+item.id+'\')">ပြင်မည်</button>'
+   +'<button class="secondary" onclick="toggleStatus(\'lessons\',\''+item.id+'\',\''+d.status+'\')">'+(d.status==="published"?"Draft ပြန်ပြောင်းမည်":"Publish လုပ်မည်")+'</button>'
+   +'<button class="danger" onclick="deleteItem(\'lessons\',\''+item.id+'\',\''+esc(d.title).replace(/'/g,"")+'\')">ဖျက်မည်</button></div></div>';
+  });
+  box.innerHTML=h;
+ }catch(e){box.innerHTML='<p class="small">ဖတ်မရပါ။ ('+esc(e.message)+')</p>'}
+}
+async function moveLesson(id,dir){
+ try{
+  const snap=await db.collection("lessons").orderBy("order").get();
+  const docs=[];snap.forEach(function(doc){docs.push({id:doc.id,order:doc.data().order})});
+  const i=docs.findIndex(function(x){return x.id===id});
+  const j=i+dir;
+  if(i<0||j<0||j>=docs.length)return;
+  const batch=db.batch();
+  batch.update(db.collection("lessons").doc(docs[i].id),{order:docs[j].order,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+  batch.update(db.collection("lessons").doc(docs[j].id),{order:docs[i].order,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+  await batch.commit();
+  loadLessons();
+ }catch(e){setStatus("ရွှေ့မရပါ။ ("+e.message+")",true)}
+}
+function newLesson(){
+ editingLessonId=null;lessonImageURL="";lessonImagePath="";lessonFileURL="";lessonFileName="";lessonFilePath="";
+ ["lTitle","lCategory","lBody"].forEach(function(i){document.getElementById(i).value=""});
+ document.getElementById("lImageFile").value="";document.getElementById("lFile").value="";
+ document.getElementById("lImagePrev").classList.add("hidden");document.getElementById("lFileName").textContent="";
+ document.getElementById("lessonFormTitle").textContent="သင်ခန်းစာအသစ်";
+ document.getElementById("lessonForm").classList.remove("hidden");
+}
+async function editLesson(id){
+ try{
+  const doc=await db.collection("lessons").doc(id).get();if(!doc.exists)return;
+  const d=doc.data();editingLessonId=id;
+  lessonImageURL=d.imageUrl||"";lessonImagePath=d.imagePath||"";lessonFileURL=d.fileUrl||"";lessonFileName=d.fileName||"";lessonFilePath=d.filePath||"";
+  document.getElementById("lTitle").value=d.title||"";
+  document.getElementById("lCategory").value=d.category||"";
+  document.getElementById("lBody").value=d.body||"";
+  document.getElementById("lImageFile").value="";document.getElementById("lFile").value="";
+  const img=document.getElementById("lImagePrev");
+  if(lessonImageURL){img.src=lessonImageURL;img.classList.remove("hidden")}else img.classList.add("hidden");
+  document.getElementById("lFileName").textContent=lessonFileName?("တွဲဖက်ဖိုင် ရှိပြီးသား: "+lessonFileName):"";
+  document.getElementById("lessonFormTitle").textContent="သင်ခန်းစာပြင်ဆင်ခြင်း";
+  document.getElementById("lessonForm").classList.remove("hidden");
+  window.scrollTo(0,document.getElementById("lessonForm").offsetTop);
+ }catch(e){setStatus("ဖွင့်မရပါ။ ("+e.message+")",true)}
+}
+function hideLessonForm(){document.getElementById("lessonForm").classList.add("hidden")}
+function previewLessonImage(){
+ const f=document.getElementById("lImageFile").files[0];if(!f)return;
+ const err=checkFile(f,"image");if(err){setStatus(err,true);document.getElementById("lImageFile").value="";return;}
+ setStatus("");
+ const img=document.getElementById("lImagePrev");img.src=URL.createObjectURL(f);img.classList.remove("hidden");
+}
+async function saveLesson(status){
+ const title=document.getElementById("lTitle").value.trim();
+ const body=document.getElementById("lBody").value.trim();
+ const category=document.getElementById("lCategory").value.trim();
+ if(!title||!body){setStatus("ခေါင်းစဉ်နဲ့ စာသား ဖြည့်ပါ။",true);return;}
+ setStatus("သိမ်းနေသည်…");
+ try{
+  let imageURL=lessonImageURL, imagePath=lessonImagePath, fileURL=lessonFileURL, fileName=lessonFileName;
+  const img=document.getElementById("lImageFile").files[0];
+  if(img){const err=checkFile(img,"image");if(err){setStatus(err,true);return;}
+   const up=await uploadFile(img,"images",document.getElementById("lProg"));imageURL=up.url;imagePath=up.path;}
+  const pf=document.getElementById("lFile").files[0];
+  if(pf){const err=checkFile(pf,"pdf");if(err){setStatus(err,true);return;}
+   const up=await uploadFile(pf,"files",document.getElementById("lProg"));fileURL=up.url;fileName=pf.name;lessonFilePath=up.path;}
+  const data={title:title,category:category,body:body,imageUrl:imageURL,imagePath:imagePath,
+   fileUrl:fileURL,fileName:fileName,filePath:lessonFilePath,status:status,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+  if(editingLessonId){await db.collection("lessons").doc(editingLessonId).update(data);}
+  else{data.order=Date.now();data.createdAt=firebase.firestore.FieldValue.serverTimestamp();await db.collection("lessons").add(data);}
+  setStatus(status==="published"?"Publish လုပ်ပြီး App မှာ ပေါ်ပါပြီ။":"Draft သိမ်းပြီးပါပြီ။");
+  hideLessonForm();loadLessons();
+ }catch(e){setStatus("သိမ်းမရပါ။ ("+e.message+")",true)}
+}
+/* ============ Videos (YouTube Unlisted) ============ */
+let editingVideoId=null, videoThumbURL="", videoThumbPath="";
+function extractYouTubeId(url){
+ if(!url)return "";
+ try{
+  const u=new URL(url.trim());
+  const host=u.hostname.replace(/^www\.|^m\.|^music\./,"");
+  if(host==="youtu.be")return u.pathname.replace(/^\//,"").split(/[?#]/)[0];
+  if(host.indexOf("youtube.com")!==-1){
+   if(u.searchParams.get("v"))return u.searchParams.get("v");
+   const m=u.pathname.match(/^\/(shorts|embed|live|v)\/([\w-]{11})/);
+   if(m)return m[2];
+  }
+ }catch(e){}
+ const m=String(url).match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})/);
+ return m?m[1]:"";
+}
+function previewYouTube(){
+ const id=extractYouTubeId(document.getElementById("vUrl").value);
+ const wrap=document.getElementById("vYtPrevWrap");
+ if(id){document.getElementById("vYtPrev").src="https://www.youtube-nocookie.com/embed/"+id;wrap.classList.remove("hidden");}
+ else{wrap.classList.add("hidden");document.getElementById("vYtPrev").src="";}
+}
+async function loadVideos(){
+ const box=document.getElementById("videoList");if(!box)return;
+ try{
+  const snap=await db.collection("videos").orderBy("order").get();
+  if(snap.empty){box.innerHTML='<p class="small">ဗီဒီယို မရှိသေးပါ။</p>';return;}
+  let h="";
+  snap.forEach(function(doc){const d=doc.data();
+   h+='<div class="item"><h3>'+esc(d.title)+' '+statusBadge(d.status)+'</h3><p class="small">YouTube'+(d.youtubeId?" · "+esc(d.youtubeId):"")+'</p>'
+   +'<div class="row"><button class="secondary" onclick="editVideo(\''+doc.id+'\')">ပြင်မည်</button>'
+   +'<button class="secondary" onclick="toggleStatus(\'videos\',\''+doc.id+'\',\''+d.status+'\')">'+(d.status==="published"?"Draft ပြန်ပြောင်းမည်":"Publish လုပ်မည်")+'</button>'
+   +'<button class="danger" onclick="deleteItem(\'videos\',\''+doc.id+'\',\''+esc(d.title).replace(/'/g,"")+'\')">ဖျက်မည်</button></div></div>';
+  });
+  box.innerHTML=h;
+ }catch(e){box.innerHTML='<p class="small">ဖတ်မရပါ။ ('+esc(e.message)+')</p>'}
+}
+function newVideo(){
+ editingVideoId=null;videoThumbURL="";videoThumbPath="";
+ ["vTitle","vDesc","vUrl"].forEach(function(i){document.getElementById(i).value=""});
+ document.getElementById("vThumbFile").value="";
+ document.getElementById("vYtPrevWrap").classList.add("hidden");document.getElementById("vYtPrev").src="";
+ document.getElementById("vThumbPrev").classList.add("hidden");
+ document.getElementById("vThumbClearBtn").classList.add("hidden");
+ document.getElementById("videoFormTitle").textContent="ဗီဒီယိုအသစ်";
+ document.getElementById("videoForm").classList.remove("hidden");
+}
+async function editVideo(id){
+ try{
+  const doc=await db.collection("videos").doc(id).get();if(!doc.exists)return;
+  const d=doc.data();editingVideoId=id;
+  videoThumbURL=d.thumbnailUrl||"";videoThumbPath=d.thumbnailPath||"";
+  document.getElementById("vTitle").value=d.title||"";
+  document.getElementById("vDesc").value=d.description||"";
+  document.getElementById("vUrl").value=d.videoUrl||"";
+  document.getElementById("vThumbFile").value="";
+  const th=document.getElementById("vThumbPrev");
+  if(videoThumbURL){th.src=videoThumbURL;th.classList.remove("hidden");document.getElementById("vThumbClearBtn").classList.remove("hidden")}else{th.classList.add("hidden");document.getElementById("vThumbClearBtn").classList.add("hidden");}
+  previewYouTube();
+  document.getElementById("videoFormTitle").textContent="ဗီဒီယိုပြင်ဆင်ခြင်း";
+  document.getElementById("videoForm").classList.remove("hidden");
+  window.scrollTo(0,document.getElementById("videoForm").offsetTop);
+ }catch(e){setStatus("ဖွင့်မရပါ။ ("+e.message+")",true)}
+}
+function hideVideoForm(){document.getElementById("videoForm").classList.add("hidden")}
+function previewVideoThumb(){
+ const f=document.getElementById("vThumbFile").files[0];if(!f)return;
+ const err=checkFile(f,"image");if(err){setStatus(err,true);document.getElementById("vThumbFile").value="";return;}
+ setStatus("");
+ const img=document.getElementById("vThumbPrev");img.src=URL.createObjectURL(f);img.classList.remove("hidden");document.getElementById("vThumbClearBtn").classList.remove("hidden");
+}
+function clearVideoUrl(){
+ document.getElementById("vUrl").value="";
+ document.getElementById("vYtPrevWrap").classList.add("hidden");
+ document.getElementById("vYtPrev").src="";
+}
+function clearVideoThumb(){
+ document.getElementById("vThumbFile").value="";
+ videoThumbURL="";videoThumbPath="";
+ const th=document.getElementById("vThumbPrev");th.src="";th.classList.add("hidden");
+ document.getElementById("vThumbClearBtn").classList.add("hidden");
+}
+async function saveVideo(status){
+ const title=document.getElementById("vTitle").value.trim();
+ const desc=document.getElementById("vDesc").value.trim();
+ const url=document.getElementById("vUrl").value.trim();
+ if(!title){setStatus("ခေါင်းစဉ် ဖြည့်ပါ။",true);return;}
+ const ytId=extractYouTubeId(url);
+ if(!ytId){setStatus("YouTube link မှန်ကန်ရပါမယ်။ (watch?v=... / youtu.be/... / shorts/...)",true);return;}
+ setStatus("သိမ်းနေသည်…");
+ try{
+  let tURL=videoThumbURL, tPath=videoThumbPath;
+  const th=document.getElementById("vThumbFile").files[0];
+  if(th){const err=checkFile(th,"image");if(err){setStatus(err,true);return;}
+   const up=await uploadFile(th,"images",document.getElementById("vProg"));tURL=up.url;tPath=up.path;}
+  const data={title:title,description:desc,source:"youtube",videoUrl:url,youtubeId:ytId,videoPath:"",
+   thumbnailUrl:tURL,thumbnailPath:tPath,status:status,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+  if(editingVideoId){await db.collection("videos").doc(editingVideoId).update(data);}
+  else{data.order=Date.now();data.createdAt=firebase.firestore.FieldValue.serverTimestamp();await db.collection("videos").add(data);}
+  setStatus(status==="published"?"Publish လုပ်ပြီး App မှာ ပေါ်ပါပြီ။":"Draft သိမ်းပြီးပါပြီ။");
+  hideVideoForm();loadVideos();
+ }catch(e){setStatus("သိမ်းမရပါ။ ("+e.message+")",true)}
+}
+/* ============ Quizzes ============ */
+let editingQuizId=null, quizQuestions=[];
+async function loadQuizzes(){
+ const box=document.getElementById("quizList");if(!box)return;
+ try{
+  const snap=await db.collection("quizzes").orderBy("order").get();
+  if(snap.empty){box.innerHTML='<p class="small">Quiz မရှိသေးပါ။</p>';return;}
+  let h="";
+  snap.forEach(function(doc){const d=doc.data();
+   h+='<div class="item"><h3>'+esc(d.title)+' '+statusBadge(d.status)+'</h3><p class="small">'+esc(d.category||"")+'</p>'
+   +'<div class="row"><button class="secondary" onclick="editQuiz(\''+doc.id+'\')">ပြင်မည်</button>'
+   +'<button class="secondary" onclick="toggleStatus(\'quizzes\',\''+doc.id+'\',\''+d.status+'\')">'+(d.status==="published"?"Draft ပြန်ပြောင်းမည်":"Publish လုပ်မည်")+'</button>'
+   +'<button class="danger" onclick="deleteQuiz(\''+doc.id+'\',\''+esc(d.title).replace(/'/g,"")+'\')">ဖျက်မည်</button></div></div>';
+  });
+  box.innerHTML=h;
+ }catch(e){box.innerHTML='<p class="small">ဖတ်မရပါ။ ('+esc(e.message)+')</p>'}
+}
+function renderQuestionBlocks(){
+ const box=document.getElementById("qQuestions");
+ let h="";
+ quizQuestions.forEach(function(q,i){
+  h+='<div class="card" style="background:#f4f8f5"><h3>မေးခွန်း '+(i+1)+'</h3>'
+  +'<label>မေးခွန်း</label><textarea data-q="'+i+'" data-f="question">'+esc(q.question||"")+'</textarea>'
+  +[0,1,2,3].map(function(j){
+    return '<label>ရွေးစရာ '+(j+1)+'</label><input type="text" data-q="'+i+'" data-f="opt'+j+'" value="'+esc(q.options?q.options[j]||"":"")+'">';
+   }).join("")
+  +'<label>အမှန်က ဘယ်ဟာလဲ</label><select data-q="'+i+'" data-f="correct">'
+  +[0,1,2,3].map(function(j){return '<option value="'+j+'"'+(q.correctIndex===j?" selected":"")+'>ရွေးစရာ '+(j+1)+'</option>'}).join("")
+  +'</select><div class="row"><button class="danger" onclick="removeQuestionBlock('+i+')">ဒီမေးခွန်း ဖျက်မည်</button></div></div>';
+ });
+ box.innerHTML=h;
+ box.querySelectorAll("[data-q]").forEach(function(el){
+  el.addEventListener("input",function(){
+   const i=+el.dataset.q, f=el.dataset.f, q=quizQuestions[i];
+   if(f==="question")q.question=el.value;
+   else if(f==="correct")q.correctIndex=+el.value;
+   else q.options[+f.slice(3)]=el.value;
+  });
+  el.addEventListener("change",function(){
+   if(el.dataset.f==="correct")quizQuestions[+el.dataset.q].correctIndex=+el.value;
+  });
+ });
+}
+function addQuestionBlock(){quizQuestions.push({question:"",options:["","","",""],correctIndex:0});renderQuestionBlocks()}
+function removeQuestionBlock(i){quizQuestions.splice(i,1);renderQuestionBlocks()}
+function newQuiz(){
+ editingQuizId=null;quizQuestions=[{question:"",options:["","","",""],correctIndex:0}];
+ document.getElementById("qTitle").value="";document.getElementById("qCategory").value="";
+ document.getElementById("quizFormTitle").textContent="Quiz အသစ်";
+ renderQuestionBlocks();
+ document.getElementById("quizForm").classList.remove("hidden");
+}
+async function editQuiz(id){
+ try{
+  const doc=await db.collection("quizzes").doc(id).get();if(!doc.exists)return;
+  const d=doc.data();editingQuizId=id;
+  document.getElementById("qTitle").value=d.title||"";
+  document.getElementById("qCategory").value=d.category||"";
+  const snap=await db.collection("quizzes").doc(id).collection("questions").orderBy("order").get();
+  quizQuestions=[];snap.forEach(function(qd){quizQuestions.push(qd.data())});
+  if(!quizQuestions.length)quizQuestions=[{question:"",options:["","","",""],correctIndex:0}];
+  document.getElementById("quizFormTitle").textContent="Quiz ပြင်ဆင်ခြင်း";
+  renderQuestionBlocks();
+  document.getElementById("quizForm").classList.remove("hidden");
+  window.scrollTo(0,document.getElementById("quizForm").offsetTop);
+ }catch(e){setStatus("ဖွင့်မရပါ။ ("+e.message+")",true)}
+}
+function hideQuizForm(){document.getElementById("quizForm").classList.add("hidden")}
+async function saveQuiz(status){
+ const title=document.getElementById("qTitle").value.trim();
+ const category=document.getElementById("qCategory").value.trim();
+ const qs=quizQuestions.filter(function(q){return q.question.trim()&&q.options.every(function(o){return o.trim()})});
+ if(!title){setStatus("ခေါင်းစဉ် ဖြည့်ပါ။",true);return;}
+ if(!qs.length){setStatus("မေးခွန်း အနည်းဆုံး ၁ ခု အပြည့်အစုံ ဖြည့်ပါ။ (မေးခွန်း + ရွေးစရာ ၄ ခု)",true);return;}
+ setStatus("သိမ်းနေသည်…");
+ try{
+  const data={title:title,category:category,status:status,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+  let qid=editingQuizId;
+  if(qid){await db.collection("quizzes").doc(qid).update(data);}
+  else{data.order=Date.now();data.createdAt=firebase.firestore.FieldValue.serverTimestamp();
+   const ref=await db.collection("quizzes").add(data);qid=ref.id;}
+  const oldQ=await db.collection("quizzes").doc(qid).collection("questions").get();
+  const batch=db.batch();
+  oldQ.forEach(function(d){batch.delete(d.ref)});
+  await batch.commit();
+  for(let i=0;i<qs.length;i++){
+   await db.collection("quizzes").doc(qid).collection("questions").add(
+    {question:qs[i].question.trim(),options:qs[i].options.map(function(o){return o.trim()}),correctIndex:qs[i].correctIndex,order:i});
+  }
+  setStatus(status==="published"?"Publish လုပ်ပြီး App မှာ ပေါ်ပါပြီ။":"Draft သိမ်းပြီးပါပြီ။");
+  hideQuizForm();loadQuizzes();
+ }catch(e){setStatus("သိမ်းမရပါ။ ("+e.message+")",true)}
+}
+function deleteQuiz(id,label){
+ askConfirm("ဖျက်မှာလား","“"+label+"” Quiz နဲ့ သူ့မေးခွန်းအားလုံးကို ဖျက်ပါမယ်။ ပြန်မရနိုင်ပါ။",async function(){
+  try{
+   const qs=await db.collection("quizzes").doc(id).collection("questions").get();
+   const batch=db.batch();qs.forEach(function(d){batch.delete(d.ref)});await batch.commit();
+   await db.collection("quizzes").doc(id).delete();
+   setStatus("ဖျက်ပြီးပါပြီ။");loadQuizzes();
+  }catch(e){setStatus("ဖျက်မရပါ။ ("+e.message+")",true)}
+ });
+}
+/* ============ Backup & restore ============ */
+async function collectAll(){
+ const out={version:1,exportedAt:new Date().toISOString(),duas:[],lessons:[],videos:[],quizzes:[]};
+ for(const col of ["duas","lessons","videos","quizzes"]){
+  const snap=await db.collection(col).get();
+  snap.forEach(function(doc){const d=doc.data();d._id=doc.id;
+   if(d.createdAt&&d.createdAt.toDate)d.createdAt=d.createdAt.toDate().toISOString();
+   if(d.updatedAt&&d.updatedAt.toDate)d.updatedAt=d.updatedAt.toDate().toISOString();
+   out[col].push(d);});
+ }
+ for(const q of out.quizzes){
+  const snap=await db.collection("quizzes").doc(q._id).collection("questions").orderBy("order").get();
+  q.questions=[];snap.forEach(function(doc){const d=doc.data();d._id=doc.id;q.questions.push(d)});
+ }
+ return out;
+}
+async function exportBackup(){
+ setStatus("Backup ထုတ်နေသည်…");
+ try{
+  const data=await collectAll();
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  const a=document.createElement("a");
+  const d=new Date(), pad=function(n){return String(n).padStart(2,"0")};
+  a.href=URL.createObjectURL(blob);
+  a.download="MKM-backup-"+d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+".json";
+  a.click();
+  document.getElementById("backupInfo").textContent="ထုတ်ပြီးပါပြီ။ ဒုအာ "+data.duas.length+" · သင်ခန်းစာ "+data.lessons.length+" · ဗီဒီယို "+data.videos.length+" · Quiz "+data.quizzes.length;
+  setStatus("Backup ဖိုင် ထုတ်ပြီးပါပြီ။");
+ }catch(e){setStatus("Backup ထုတ်မရပါ။ ("+e.message+")",true)}
+}
+async function restoreBackup(){
+ const f=document.getElementById("restoreFile").files[0];
+ if(!f){setStatus("Backup JSON ဖိုင် အရင်ရွေးပါ။",true);return;}
+ let data;
+ try{data=JSON.parse(await f.text())}catch(e){setStatus("ဖိုင်ဖတ်မရပါ။ JSON ဖိုင်မှန်ကြောင်း စစ်ပါ။",true);return;}
+ if(!data||!data.duas){setStatus("MKM Backup ဖိုင် မဟုတ်ပါ။",true);return;}
+ const counts="ဒုအာ "+(data.duas||[]).length+" · သင်ခန်းစာ "+(data.lessons||[]).length+" · ဗီဒီယို "+(data.videos||[]).length+" · Quiz "+(data.quizzes||[]).length;
+ askConfirm("Backup ပြန်ထည့်မှာလား","ဒီဖိုင်ထဲက ("+counts+") ကို ထည့်ပါမယ်။ ID တူတဲ့ အဟောင်းရှိရင် အစားထိုးပါမယ်၊ ကျန်တာတွေ မဖျက်ပါဘူး။",async function(){
+  setStatus("Restore လုပ်နေသည်…");
+  try{
+   let added=0, updated=0;
+   for(const col of ["duas","lessons","videos","quizzes"]){
+    for(const item of (data[col]||[])){
+     const id=item._id;const copy=Object.assign({},item);delete copy._id;
+     const questions=copy.questions;delete copy.questions;
+     const ref=id?db.collection(col).doc(id):db.collection(col).doc();
+     const ex=await ref.get();
+     if(copy.createdAt)copy.createdAt=firebase.firestore.Timestamp.fromDate(new Date(copy.createdAt));
+     if(copy.updatedAt)copy.updatedAt=firebase.firestore.Timestamp.fromDate(new Date(copy.updatedAt));
+     await ref.set(copy,{merge:true});
+     if(ex.exists)updated++;else added++;
+     if(col==="quizzes"&&questions){
+      for(const q of questions){
+       const qid=q._id;const qc=Object.assign({},q);delete qc._id;
+       if(qid)await ref.collection("questions").doc(qid).set(qc,{merge:true});
+       else await ref.collection("questions").add(qc);
+      }
+     }
+    }
+   }
+   setStatus("Restore ပြီးပါပြီ။ အသစ် "+added+" · အစားထိုး "+updated);
+   loadAllLists();
+  }catch(e){setStatus("Restore မအောင်မြင်ပါ။ ("+e.message+")",true)}
+ });
+}
+/* ============ Seed original 6 duas ============ */
+const SEED_DUAS=[
+ {title:"အစာမစားမီ",category:"နေ့စဉ်",arabic:"بِسْمِ اللَّهِ",pronunciation:"ဗစ်စမိလ္လာဟ်",meaning:"အလ္လာဟ်အရှင်မြတ်၏ နာမတော်ဖြင့်။",audioUrl:"https://audio.opendua.org/hisn/v0.0.3/OD-178-1.mp3",audioPath:""},
+ {title:"အစာစားပြီးနောက်",category:"နေ့စဉ်",arabic:"الْحَمْدُ لِلَّهِ",pronunciation:"အလ်ဟမ်ဒု လိလ္လာဟ်",meaning:"ချီးမွမ်းခြင်းအပေါင်းသည် အလ္လာဟ်အရှင်မြတ်အတွက်သာ ဖြစ်ပါသည်။",audioUrl:"https://audio.opendua.org/hisn/v0.0.3/OD-188-1.mp3",audioPath:""},
+ {title:"အိပ်ရာမဝင်မီ",category:"နေ့စဉ်",arabic:"بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا",pronunciation:"အလ္လာဟွမ္မ ဘစ်စ်မိက အမူးသု ဝ အဟ်ယာ",meaning:"အို အလ္လာဟ်၊ ကိုယ်တော်၏ နာမတော်ဖြင့် ကျွန်ုပ်သည် သေဆုံးခြင်းနှင့် အသက်ရှင်ခြင်းကို ကြုံတွေ့ပါသည်။",audioUrl:"https://audio.opendua.org/hisn/v0.0.3/OD-105.mp3",audioPath:""},
+ {title:"အိပ်ရာမှ နိုးသောအခါ",category:"နေ့စဉ်",arabic:"الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ",pronunciation:"အလ်ဟမ်ဒု လိလ္လာဟိလ်လဇီ အဟ်ယာနာ ဗအ်ဒ မာ အမာတာနာ ဝအိလိုင်ဟင်နုရှူးရ်",meaning:"ကျွန်ုပ်တို့ကို သေဆုံးစေပြီးနောက် ပြန်လည်အသက်ရှင်စေတော်မူသော အလ္လာဟ်အရှင်မြတ်အား ချီးမွမ်းပါသည်။",audioUrl:"https://audio.opendua.org/hisn/v0.0.3/OD-001.mp3",audioPath:""},
+ {title:"အိမ်မှထွက်ခွာသောအခါ",category:"နေ့စဉ်",arabic:"بِسْمِ اللَّهِ تَوَكَّلْتُ عَلَى اللَّهِ وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ",pronunciation:"ဗစ်စမိလ္လာဟ်၊ တဝက္ကလ်တု အလလ္လာဟ်၊ ဝလာ ဟောင်လာ ဝလာ ကွူးဝဝတာ အိလ္လာ ဘိလ္လာဟ်",meaning:"အလ္လာဟ်အရှင်မြတ်၏ နာမတော်ဖြင့်၊ ကိုယ်တော်ကိုသာ အားကိုးပါသည်။ အလ္လာဟ်၏ အကူအညီမရှိဘဲ အင်အားနှင့် စွမ်းအားမရှိပါ။",audioUrl:"https://audio.opendua.org/hisn/v0.0.3/OD-016.mp3",audioPath:""},
+ {title:"နှာချေပြီးနောက်",category:"နေ့စဉ်",arabic:"الْحَمْدُ لِلَّهِ",pronunciation:"အလ်ဟမ်ဒု လိလ္လာဟ်",meaning:"ချီးမွမ်းခြင်းအပေါင်းသည် အလ္လာဟ်အရှင်မြတ်အတွက်သာ ဖြစ်ပါသည်။",audioUrl:"https://audio.opendua.org/hisn/v0.0.3/OD-188-1.mp3",audioPath:""}
+];
+async function seedDuas(){
+ setStatus("စစ်နေသည်…");
+ try{
+  const snap=await db.collection("duas").get();
+  const existing=new Set();
+  snap.forEach(function(doc){const t=doc.data().title;if(t)existing.add(t);});
+  const missing=SEED_DUAS.filter(function(d){return !existing.has(d.title);});
+  if(!missing.length){setStatus("မူရင်း ဒုအာ ၆ ခု လုံးရှိနေပြီးသားပါ။",true);return;}
+  askConfirm("မူရင်း ဒုအာ "+missing.length+" ခု ထည့်မှာလား","App မှာပါပြီးသား ဒုအာတွေထဲက မရှိသေးတဲ့ "+missing.length+" ခုကို Published အဖြစ် Database ထဲ ထည့်ပါမယ်။",async function(){
+   setStatus("ထည့်နေသည်…");
+   try{
+   for(let i=0;i<missing.length;i++){
+    const d=Object.assign({},missing[i]);
+    d.status="published";d.order=i;
+    d.createdAt=firebase.firestore.FieldValue.serverTimestamp();
+    d.updatedAt=firebase.firestore.FieldValue.serverTimestamp();
+    await db.collection("duas").add(d);
+   }
+   setStatus("မူရင်း ဒုအာ "+missing.length+" ခု ထည့်ပြီးပါပြီ။");
+   loadDuas();
+   }catch(e){setStatus("မအောင်မြင်ပါ။ ("+e.message+")",true)}
+  });
+ }catch(e){setStatus("မအောင်မြင်ပါ။ ("+e.message+")",true)}
+}
+/* ============ Init ============ */
+document.getElementById("loginEmail").value=window.MKM_ADMIN_EMAIL||"";
+if(initFirebase()){
+ auth.onAuthStateChanged(onAuth);
+}
+</script>
+</body>
+</html>

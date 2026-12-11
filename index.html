@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="my">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f6b50">
+<title>MKM Learning</title>
+<style>
+:root{--green:#0f6b50;--deep:#084c3b;--mint:#eaf7f0;--gold:#d8b45a;--ink:#19352b}
+*{box-sizing:border-box}
+body{margin:0;background:#f5faf6;color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans Myanmar",sans-serif}
+header{background:linear-gradient(135deg,var(--deep),var(--green));color:white;padding:22px 18px 24px;border-radius:0 0 24px 24px;text-align:center}
+header h1{margin:0;font-size:25px} header p{margin:6px 0 0;opacity:.9;font-size:14px}
+.logo{width:84px;height:84px;margin:0 auto 10px;background:#fff;color:var(--green);border:4px solid var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;letter-spacing:1px}
+main{max-width:680px;margin:auto;padding:16px}
+.card{background:white;border:1px solid #e1eee6;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 3px 12px #174c3010}
+button,.linkbtn{border:0;border-radius:12px;background:var(--green);color:white;padding:12px 15px;font-size:15px;font-weight:650;cursor:pointer;text-decoration:none;display:inline-block}
+button.secondary,.linkbtn.secondary{background:var(--mint);color:var(--deep);border:1px solid #cce5d6}
+button:disabled{opacity:.5}
+.small{font-size:13px;color:#597166}
+.arabic{font-family:"Noto Naskh Arabic","Amiri",serif;font-size:27px;line-height:1.9;text-align:right;color:#123e2d;margin:12px 0}
+h2{font-size:19px;margin:0 0 8px} h3{font-size:16px;margin:14px 0 4px}
+.dua{width:100%;text-align:left;background:white;color:var(--ink);border:1px solid #e1eee6;margin:6px 0;padding:14px;border-radius:14px}
+.dua:active{background:var(--mint)}
+audio{width:100%;margin:12px 0 4px}
+.status{background:#f4f8f5;border-radius:10px;padding:10px;font-size:13px;min-height:40px;margin:8px 0;color:#355c49}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.hidden{display:none!important}
+footer{text-align:center;color:#71857a;font-size:12px;padding:20px}
+/* menu grid home */
+.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.menu-card{background:white;border:1px solid #e1eee6;border-radius:18px;padding:18px 14px;box-shadow:0 3px 12px #174c3010;cursor:pointer;text-align:left;width:100%}
+.menu-card h3{margin:0 0 4px;font-size:17px;color:var(--deep)}
+.menu-card p{margin:0;font-size:13px;color:#71857a}
+.menu-card:active{background:var(--mint)}
+/* v6 additions — extra content (lessons / videos / quizzes) */
+.badge{display:inline-block;background:var(--mint);color:var(--deep);padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700;margin-bottom:6px}
+.extra-card{border:1px solid #e1eee6;border-radius:14px;padding:14px;margin:10px 0;background:#fbfffc}
+.extra-card h3{margin:0 0 6px}
+.lesson-body{white-space:pre-line;font-size:15px;line-height:1.8}
+.thumb{width:100%;border-radius:12px;margin:8px 0}
+video{width:100%;border-radius:12px;margin:8px 0}
+.ytwrap{position:relative;width:100%;padding-bottom:56.25%;margin:8px 0}
+.ytwrap iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0;border-radius:12px}
+.quiz-opt{width:100%;text-align:left;background:white;color:var(--ink);border:1px solid #e1eee6;margin:6px 0;padding:13px;border-radius:12px}
+.quiz-opt.correct{background:#dcf5e5;border-color:#3d9e63}
+.quiz-opt.wrong{background:#fde3e3;border-color:#d66}
+.quiz-opt:disabled{opacity:1}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">MKM</div>
+  <h1>Muslim Kids Myanmar</h1>
+  <p>ကလေးများအတွက် အစ္စလာမ်ဘာသာရေး သင်ယူမှု</p>
+</header>
+<main>
+  <section id="home">
+    <div class="card">
+      <h2>မင်္ဂလာပါ။ MKM မှ ကြိုဆိုပါတယ်။</h2>
+      <p>ဒုအာများ၊ အစ္စလာမ်သင်ခန်းစာများနှင့် ပျော်ရွှင်ဖွယ် ဉာဏ်စမ်းမေးခွန်းများကို ဒီနေရာမှာ လေ့လာနိုင်ပါတယ်။</p>
+    </div>
+    <div class="menu-grid">
+      <button class="menu-card" onclick="showSection('sec-duas')"><h3>နေ့စဉ် ဒုအာများ</h3><p>Daily Duas</p></button>
+      <button class="menu-card" onclick="showSection('sec-lessons')"><h3>သင်ခန်းစာများ</h3><p>Islamic Lessons</p></button>
+      <button class="menu-card" onclick="showSection('sec-videos')"><h3>ဗီဒီယိုများ</h3><p>Learning Videos</p></button>
+      <button class="menu-card" onclick="showSection('sec-quizlist')"><h3>ဉာဏ်စမ်းမေးခွန်းများ</h3><p>Fun Quiz</p></button>
+      <button class="menu-card" onclick="showSection('sec-premium')"><h3>Premium Lessons</h3><p>အထူးသင်ခန်းစာများ</p></button>
+      <button class="menu-card" onclick="showSection('sec-about')"><h3>MKM အကြောင်း</h3><p>About MKM</p></button>
+    </div>
+  </section>
+  <section id="sec-duas" class="hidden">
+    <div class="row"><button class="secondary" onclick="goHome()">← နောက်သို့</button></div>
+    <div class="card">
+      <h2>နေ့စဉ် ဒုအာများ</h2>
+      <p class="small">ဒုအာတစ်ခုကို ရွေးပြီး စာသားနှင့် အသံကို လေ့လာပါ။</p>
+      <div id="duaList"></div>
+    </div>
+  </section>
+  <section id="sec-lessons" class="hidden">
+    <div class="row"><button class="secondary" onclick="goHome()">← နောက်သို့</button></div>
+    <div class="card">
+      <h2>သင်ခန်းစာများ</h2>
+      <p class="small">Islamic Lessons</p>
+      <div id="lessonList"><p class="small">သင်ခန်းစာ မရှိသေးပါ။</p></div>
+    </div>
+  </section>
+  <section id="sec-videos" class="hidden">
+    <div class="row"><button class="secondary" onclick="goHome()">← နောက်သို့</button></div>
+    <div class="card">
+      <h2>ဗီဒီယိုများ</h2>
+      <p class="small">Learning Videos</p>
+      <div id="videoList"><p class="small">ဗီဒီယို မရှိသေးပါ။</p></div>
+    </div>
+  </section>
+  <section id="sec-quizlist" class="hidden">
+    <div class="row"><button class="secondary" onclick="goHome()">← နောက်သို့</button></div>
+    <div class="card">
+      <h2>ဉာဏ်စမ်းမေးခွန်းများ</h2>
+      <p class="small">Fun Quiz</p>
+      <div id="quizList"><p class="small">Quiz မရှိသေးပါ။</p></div>
+    </div>
+  </section>
+  <section id="sec-premium" class="hidden">
+    <div class="row"><button class="secondary" onclick="goHome()">← နောက်သို့</button></div>
+    <div class="card">
+      <h2>Premium Lessons</h2>
+      <p class="small">အထူးသင်ခန်းစာများ</p>
+      <p>Premium သင်ခန်းစာများ မကြာမီ လာမည်။</p>
+    </div>
+  </section>
+  <section id="sec-about" class="hidden">
+    <div class="row"><button class="secondary" onclick="goHome()">← နောက်သို့</button></div>
+    <div class="card">
+      <h2>MKM အကြောင်း</h2>
+      <p>Muslim Kids Myanmar (MKM) — ကလေးများအတွက် အစ္စလာမ်ဘာသာရေး သင်ခန်းစာများ၊ နေ့စဉ်ဒုအာများ၊ ဉာဏ်စမ်းမေးခွန်းများနှင့် ပညာရေးဗီဒီယိုများကို လေ့လာနိုင်သောနေရာ။</p>
+    </div>
+  </section>
+  <section id="detail" class="hidden">
+    <div class="row"><button class="secondary" onclick="backFromDetail()">← နောက်သို့</button></div>
+    <div class="card">
+      <h2 id="duaTitle"></h2>
+      <div id="arabic" class="arabic" lang="ar" dir="rtl"></div>
+      <h3>မြန်မာအသံထွက်</h3><div id="pronunciation"></div>
+      <h3>အဓိပ္ပာယ်</h3><div id="meaning"></div>
+      <h3>အသံနားထောင်ရန်</h3>
+      <audio id="player" controls preload="none" playsinline>
+        သင့် Browser သည် အသံဖွင့်ခြင်းကို မထောက်ပံ့ပါ။
+      </audio>
+      <div class="status" id="status">အသံဖိုင်ကို ဖွင့်ရန် Play ကို နှိပ်ပါ။</div>
+      <div class="row">
+        <button id="playBtn" onclick="playAudio()">အသံဖွင့်မည်</button>
+        <a id="openAudio" class="linkbtn secondary" href="#" target="_blank" rel="noopener">အသံဖိုင်ကို သီးခြားဖွင့်ရန်</a>
+      </div>
+      <p class="small">အသံမထွက်ပါက “အသံဖိုင်ကို သီးခြားဖွင့်ရန်” ကို နှိပ်ပြီး စမ်းသပ်ပါ။</p>
+    </div>
+  </section>
+  <section id="quiz" class="hidden">
+    <div class="row"><button class="secondary" onclick="backFromQuiz()">← နောက်သို့</button></div>
+    <div class="card">
+      <h2 id="quizTitle"></h2>
+      <p class="small" id="quizProgress"></p>
+      <div id="quizBody"></div>
+      <div class="status" id="quizStatus"></div>
+    </div>
+  </section>
+</main>
+<footer>© Muslim Kids Myanmar</footer>
+<script src="config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const duas = [
+ {id:0,title:"အစာမစားမီ",arabic:"بِسْمِ اللَّهِ",pron:"ဗစ်စမိလ္လာဟ်",meaning:"အလ္လာဟ်အရှင်မြတ်၏ နာမတော်ဖြင့်။",audio:"https://audio.opendua.org/hisn/v0.0.3/OD-178-1.mp3"},
+ {id:1,title:"အစာစားပြီးနောက်",arabic:"الْحَمْدُ لِلَّهِ",pron:"အလ်ဟမ်ဒု လိလ္လာဟ်",meaning:"ချီးမွမ်းခြင်းအပေါင်းသည် အလ္လာဟ်အရှင်မြတ်အတွက်သာ ဖြစ်ပါသည်။",audio:"https://audio.opendua.org/hisn/v0.0.3/OD-188-1.mp3"},
+ {id:2,title:"အိပ်ရာမဝင်မီ",arabic:"بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا",pron:"အလ္လာဟွမ္မ ဘစ်စ်မိက အမူးသု ဝ အဟ်ယာ",meaning:"အို အလ္လာဟ်၊ ကိုယ်တော်၏ နာမတော်ဖြင့် ကျွန်ုပ်သည် သေဆုံးခြင်းနှင့် အသက်ရှင်ခြင်းကို ကြုံတွေ့ပါသည်။",audio:"https://audio.opendua.org/hisn/v0.0.3/OD-105.mp3"},
+ {id:3,title:"အိပ်ရာမှ နိုးသောအခါ",arabic:"الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ",pron:"အလ်ဟမ်ဒု လိလ္လာဟိလ်လဇီ အဟ်ယာနာ ဗအ်ဒ မာ အမာတာနာ ဝအိလိုင်ဟင်နုရှူးရ်",meaning:"ကျွန်ုပ်တို့ကို သေဆုံးစေပြီးနောက် ပြန်လည်အသက်ရှင်စေတော်မူသော အလ္လာဟ်အရှင်မြတ်အား ချီးမွမ်းပါသည်။",audio:"https://audio.opendua.org/hisn/v0.0.3/OD-001.mp3"},
+ {id:4,title:"အိမ်မှထွက်ခွာသောအခါ",arabic:"بِسْمِ اللَّهِ تَوَكَّلْتُ عَلَى اللَّهِ وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ",pron:"ဗစ်စမိလ္လာဟ်၊ တဝက္ကလ်တု အလလ္လာဟ်၊ ဝလာ ဟောင်လာ ဝလာ ကွူးဝဝတာ အိလ္လာ ဘိလ္လာဟ်",meaning:"အလ္လာဟ်အရှင်မြတ်၏ နာမတော်ဖြင့်၊ ကိုယ်တော်ကိုသာ အားကိုးပါသည်။ အလ္လာဟ်၏ အကူအညီမရှိဘဲ အင်အားနှင့် စွမ်းအားမရှိပါ။",audio:"https://audio.opendua.org/hisn/v0.0.3/OD-016.mp3"},
+ {id:5,title:"နှာချေပြီးနောက်",arabic:"الْحَمْدُ لِلَّهِ",pron:"အလ်ဟမ်ဒု လိလ္လာဟ်",meaning:"ချီးမွမ်းခြင်းအပေါင်းသည် အလ္လာဟ်အရှင်မြတ်အတွက်သာ ဖြစ်ပါသည်။",audio:"https://audio.opendua.org/hisn/v0.0.3/OD-188-1.mp3"}
+];
+let shownDuas=duas;
+function renderDuas(list){
+ shownDuas=list;
+ const el=document.getElementById("duaList");
+ el.innerHTML="";
+ list.forEach((d,i)=>{const b=document.createElement("button");b.className="dua";b.textContent=(i+1)+". "+d.title+"  ›";b.onclick=()=>openDua(i);el.appendChild(b)});
+}
+renderDuas(duas);
+let current=null;
+const player=document.getElementById("player");
+function hideSections(){
+ ["home","detail","quiz","sec-duas","sec-lessons","sec-videos","sec-quizlist","sec-premium","sec-about"].forEach(function(id){document.getElementById(id).classList.add("hidden")});
+}
+function showSection(id){
+ hideSections();
+ document.getElementById(id).classList.remove("hidden");
+}
+function openDua(id){
+ current=shownDuas[id];
+ hideSections();
+ document.getElementById("detail").classList.remove("hidden");
+ document.getElementById("duaTitle").textContent=current.title;
+ document.getElementById("arabic").textContent=current.arabic;
+ document.getElementById("pronunciation").textContent=current.pron;
+ document.getElementById("meaning").textContent=current.meaning;
+ player.pause(); player.removeAttribute("src"); player.load();
+ document.getElementById("openAudio").href=current.audio;
+ document.getElementById("status").textContent="အသံဖိုင်အဆင်သင့်ဖြစ်ပါက Play ကို နှိပ်ပါ။";
+}
+function goHome(){
+ player.pause();
+ hideSections();
+ document.getElementById("home").classList.remove("hidden");
+}
+function backFromDetail(){
+ player.pause();
+ hideSections();
+ document.getElementById("sec-duas").classList.remove("hidden");
+}
+function backFromQuiz(){
+ hideSections();
+ document.getElementById("sec-quizlist").classList.remove("hidden");
+}
+async function playAudio(){
+ if(!current)return;
+ const s=document.getElementById("status");
+ s.textContent="အသံဖိုင်ကို ချိတ်ဆက်နေသည်…";
+ player.src=current.audio;
+ player.load();
+ try{await player.play();s.textContent="အသံဖွင့်နေပါသည်။";}
+ catch(e){s.textContent="အသံကို App ထဲတွင် မဖွင့်နိုင်ပါ။ အောက်ပါ သီးခြားဖွင့်ရန် လင့်ကို နှိပ်ပါ။ ("+e.name+")";}
+}
+player.addEventListener("canplay",()=>{document.getElementById("status").textContent="အသံဖိုင်ရရှိပါပြီ။ Play ကို နှိပ်ပါ။"});
+player.addEventListener("playing",()=>{document.getElementById("status").textContent="အသံဖွင့်နေပါသည်။"});
+player.addEventListener("error",()=>{document.getElementById("status").textContent="အသံဖိုင်ကို App ထဲတွင် ရယူမရပါ။ သီးခြားဖွင့်ရန် လင့်ကို စမ်းပါ။"});
+player.addEventListener("waiting",()=>{document.getElementById("status").textContent="အသံဖိုင်ကို ဖွင့်ရန် စောင့်နေသည်…"});
+
+/* ---- v6: Firebase ကနေ Publish လုပ်ထားတဲ့ content များကို ဖတ်ခြင်း ----
+   config.js မှာ Firebase တန်ဖိုးတွေ မဖြည့်ရသေးရင် ဒီအပိုင်းက ဘာမှမလုပ်ဘဲ
+   အပေါ်က မူရင်း ဒုအာ ၆ ခုအတိုင်း ဆက်ပြပါတယ်။ */
+function firebaseReady(){
+ try{
+  if(typeof firebase==="undefined")return false;
+  const c=window.MKM_FIREBASE_CONFIG;
+  if(!c||!c.apiKey||c.apiKey==="PASTE_HERE")return false;
+  if(!firebase.apps.length)firebase.initializeApp(c);
+  return true;
+ }catch(e){return false;}
+}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(m){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]})}
+async function loadPublished(){
+ if(!firebaseReady())return;
+ try{
+  const db=firebase.firestore();
+  const snap=await db.collection("duas").where("status","==","published").orderBy("order").get();
+  if(!snap.empty){
+   const items=[];
+   snap.forEach(function(doc){const d=doc.data();items.push({id:doc.id,title:d.title,arabic:d.arabic,pron:d.pronunciation,meaning:d.meaning,audio:d.audioUrl});});
+   renderDuas(items);
+  }
+  renderExtras(db);
+ }catch(e){/* Database မရရင် မူရင်း content အတိုင်း ဆက်ပြ */}
+}
+function extractYouTubeId(url){
+ if(!url)return "";
+ try{
+  const u=new URL(String(url).trim());
+  const host=u.hostname.replace(/^www\.|^m\.|^music\./,"");
+  if(host==="youtu.be")return u.pathname.replace(/^\//,"").split(/[?#]/)[0];
+  if(host.indexOf("youtube.com")!==-1){
+   if(u.searchParams.get("v"))return u.searchParams.get("v");
+   const m=u.pathname.match(/^\/(shorts|embed|live|v)\/([\w-]{11})/);
+   if(m)return m[2];
+  }
+ }catch(e){}
+ const m=String(url).match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})/);
+ return m?m[1]:"";
+}
+function videoEmbedHtml(d){
+ const id=d.youtubeId||extractYouTubeId(d.videoUrl||"");
+ if(id)return '<div class="ytwrap"><iframe src="https://www.youtube-nocookie.com/embed/'+id+'" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>';
+ if(d.source==="upload"&&d.videoUrl)return '<video controls preload="none" playsinline src="'+esc(d.videoUrl)+'"></video>';
+ if(d.videoUrl)return '<p><a class="linkbtn" href="'+esc(d.videoUrl)+'" target="_blank" rel="noopener">ဗီဒီယိုကြည့်ရန်</a></p>';
+ return "";
+}
+async function renderExtras(db){
+ try{
+  const ls=await db.collection("lessons").where("status","==","published").orderBy("order").get();
+  let html="";
+  ls.forEach(function(doc){const d=doc.data();
+   html+='<div class="extra-card"><span class="badge">သင်ခန်းစာ'+(d.category?" · "+esc(d.category):"")+'</span><h3>'+esc(d.title)+'</h3>'
+   +(d.imageUrl?'<img class="thumb" src="'+esc(d.imageUrl)+'" alt="">':"")
+   +'<div class="lesson-body">'+esc(d.body)+'</div>'
+   +(d.fileUrl?'<p><a class="linkbtn secondary" href="'+esc(d.fileUrl)+'" target="_blank" rel="noopener">ဖိုင်ဖွင့်ကြည့်ရန်</a></p>':"")
+   +'</div>';
+  });
+  if(html)document.getElementById("lessonList").innerHTML=html;
+ }catch(e){}
+ try{
+  const vs=await db.collection("videos").where("status","==","published").orderBy("order").get();
+  let html="";
+  vs.forEach(function(doc){const d=doc.data();
+   html+='<div class="extra-card"><span class="badge">ဗီဒီယို</span><h3>'+esc(d.title)+'</h3>'
+   +(d.thumbnailUrl?'<img class="thumb" src="'+esc(d.thumbnailUrl)+'" alt="">':"")
+   +(d.description?'<p class="small">'+esc(d.description)+'</p>':"")
+   +videoEmbedHtml(d)
+   +'</div>';
+  });
+  if(html)document.getElementById("videoList").innerHTML=html;
+ }catch(e){}
+ try{
+  const qs=await db.collection("quizzes").where("status","==","published").orderBy("order").get();
+  let html="";
+  qs.forEach(function(doc){const d=doc.data();
+   html+='<div class="extra-card"><span class="badge">Quiz'+(d.category?" · "+esc(d.category):"")+'</span><h3>'+esc(d.title)+'</h3><p><button onclick="startQuiz(\''+doc.id+'\',\''+esc(d.title).replace(/'/g,"")+'\')">စတင်ဖြေဆိုမည်</button></p></div>';
+  });
+  if(html)document.getElementById("quizList").innerHTML=html;
+ }catch(e){}
+}
+let quizQs=[],quizIdx=0,quizScore=0;
+async function startQuiz(id,title){
+ if(!firebaseReady())return;
+ try{
+  const db=firebase.firestore();
+  const snap=await db.collection("quizzes").doc(id).collection("questions").orderBy("order").get();
+  quizQs=[];snap.forEach(function(doc){quizQs.push(doc.data())});
+  if(!quizQs.length){document.getElementById("quizStatus").textContent="ဒီ Quiz မှာ မေးခွန်းမရှိသေးပါ။";return;}
+  quizIdx=0;quizScore=0;
+  document.getElementById("quizTitle").textContent=title;
+  hideSections();
+  document.getElementById("quiz").classList.remove("hidden");
+  showQuestion();
+ }catch(e){document.getElementById("quizStatus").textContent="Quiz ကို ဖွင့်မရပါ။";}
+}
+function showQuestion(){
+ const q=quizQs[quizIdx];
+ document.getElementById("quizProgress").textContent="မေးခွန်း "+(quizIdx+1)+" / "+quizQs.length+" · အမှတ် "+quizScore;
+ document.getElementById("quizStatus").textContent="";
+ const body=document.getElementById("quizBody");
+ let h='<h3>'+esc(q.question)+'</h3>';
+ (q.options||[]).forEach(function(opt,i){
+  h+='<button class="quiz-opt" onclick="answerQuiz(this,'+i+')">'+esc(opt)+'</button>';
+ });
+ body.innerHTML=h;
+}
+function answerQuiz(btn,i){
+ const q=quizQs[quizIdx];
+ const opts=document.querySelectorAll("#quizBody .quiz-opt");
+ opts.forEach(function(o){o.disabled=true});
+ if(i===q.correctIndex){btn.classList.add("correct");quizScore++;document.getElementById("quizStatus").textContent="မှန်ပါတယ်။ 🎉";}
+ else{btn.classList.add("wrong");opts[q.correctIndex].classList.add("correct");document.getElementById("quizStatus").textContent="မှားပါတယ်။ အမှန်က — "+esc(q.options[q.correctIndex]);}
+ quizIdx++;
+ setTimeout(function(){
+  if(quizIdx<quizQs.length)showQuestion();
+  else{
+   document.getElementById("quizProgress").textContent="ပြီးပါပြီ။";
+   document.getElementById("quizBody").innerHTML='<h3>ရမှတ်: '+quizScore+' / '+quizQs.length+'</h3>';
+   document.getElementById("quizStatus").textContent=quizScore===quizQs.length?"အကုန်မှန်ပါတယ်။ တော်လိုက်တာ။ 🎉":"ကောင်းပါတယ်။ ထပ်ကြိုးစားကြည့်ပါ။";
+  }
+ },1400);
+}
+loadPublished();
+</script>
+</body>
+</html>
