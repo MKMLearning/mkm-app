@@ -9,11 +9,12 @@
 :root{--green:#0f6b50;--deep:#084c3b;--mint:#eaf7f0;--gold:#d8b45a;--ink:#19352b}
 *{box-sizing:border-box}
 body{margin:0;background:#f5faf6;color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans Myanmar",sans-serif}
-header{background:linear-gradient(135deg,var(--deep),var(--green));color:white;padding:22px 18px 24px;border-radius:0 0 24px 24px;text-align:center}
+header{background:linear-gradient(135deg,var(--deep),var(--green));color:white;padding:22px 18px 24px;border-radius:0 0 24px 24px;text-align:center;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cpath d='M28 8l4.5 15.5L48 28l-15.5 4.5L28 48l-4.5-15.5L8 28l15.5-4.5z' fill='none' stroke='%23ffffff' stroke-opacity='0.07'/%3E%3C/svg%3E"),linear-gradient(135deg,var(--deep),var(--green))}
 header h1{margin:0;font-size:25px} header p{margin:6px 0 0;opacity:.9;font-size:14px}
-.logo{width:84px;height:84px;margin:0 auto 10px;background:#fff;color:var(--green);border:4px solid var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;letter-spacing:1px}
+.logo{width:92px;height:92px;margin:0 auto 10px;background:#fff;border-radius:50%;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,.25)}
+.logo img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}
 main{max-width:680px;margin:auto;padding:16px}
-.card{background:white;border:1px solid #e1eee6;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 3px 12px #174c3010}
+.card{background:white;border:1px solid #e1eee6;border-radius:20px;padding:16px;margin:12px 0;box-shadow:0 3px 12px #174c3010}
 button,.linkbtn{border:0;border-radius:12px;background:var(--green);color:white;padding:12px 15px;font-size:15px;font-weight:650;cursor:pointer;text-decoration:none;display:inline-block}
 button.secondary,.linkbtn.secondary{background:var(--mint);color:var(--deep);border:1px solid #cce5d6}
 button:disabled{opacity:.5}
@@ -27,12 +28,23 @@ audio{width:100%;margin:12px 0 4px}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 .hidden{display:none!important}
 footer{text-align:center;color:#71857a;font-size:12px;padding:20px}
-/* menu grid home */
+/* menu grid home — Playful Kids style (v6.1): pastel cards + icons, parents separated */
 .menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
-.menu-card{background:white;border:1px solid #e1eee6;border-radius:18px;padding:18px 14px;box-shadow:0 3px 12px #174c3010;cursor:pointer;text-align:left;width:100%}
-.menu-card h3{margin:0 0 4px;font-size:17px;color:var(--deep)}
+.menu-card{border:0;border-radius:20px;padding:16px 14px;box-shadow:0 4px 14px rgba(23,76,48,.10);cursor:pointer;text-align:left;width:100%}
+.menu-card h3{margin:0 0 4px;font-size:16px;color:var(--deep);line-height:1.5;text-wrap:balance}
 .menu-card p{margin:0;font-size:13px;color:#71857a}
-.menu-card:active{background:var(--mint)}
+.menu-card:active{filter:brightness(.96)}
+.menu-ico{width:52px;height:52px;border-radius:16px;background:rgba(255,255,255,.65);display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+.menu-ico svg{width:28px;height:28px}
+.menu-card.duas{background:#d9f2e4}.menu-card.duas .menu-ico{color:#0b7a4b}
+.menu-card.lessons{background:#fdf0c3}.menu-card.lessons .menu-ico{color:#9c7a00}
+.menu-card.videos{background:#d8ecff}.menu-card.videos .menu-ico{color:#1565c0}
+.menu-card.quiz{background:#ffe3d0}.menu-card.quiz .menu-ico{color:#c2571b}
+.parents-label{font-size:13px;font-weight:700;color:#71857a;margin:18px 4px 2px;letter-spacing:.4px}
+.parents-grid .menu-card{background:#fff;border:1px solid #e1eee6;box-shadow:0 2px 8px rgba(23,76,48,.06);padding:14px}
+.parents-grid .menu-ico{width:40px;height:40px;border-radius:12px;background:var(--mint);color:#47606f;margin-bottom:8px}
+.parents-grid .menu-ico svg{width:22px;height:22px}
+.parents-grid .menu-card h3{font-size:15px}
 /* v6 additions — extra content (lessons / videos / quizzes) */
 .badge{display:inline-block;background:var(--mint);color:var(--deep);padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700;margin-bottom:6px}
 .extra-card{border:1px solid #e1eee6;border-radius:14px;padding:14px;margin:10px 0;background:#fbfffc}
@@ -50,7 +62,7 @@ video{width:100%;border-radius:12px;margin:8px 0}
 </head>
 <body>
 <header>
-  <div class="logo">MKM</div>
+  <div class="logo"><img src="logo.jpg" alt="MKM — Muslim Kids Myanmar"></div>
   <h1>Muslim Kids Myanmar</h1>
   <p>ကလေးများအတွက် အစ္စလာမ်ဘာသာရေး သင်ယူမှု</p>
 </header>
@@ -58,15 +70,18 @@ video{width:100%;border-radius:12px;margin:8px 0}
   <section id="home">
     <div class="card">
       <h2>မင်္ဂလာပါ။ MKM မှ ကြိုဆိုပါတယ်။</h2>
-      <p>ဒုအာများ၊ အစ္စလာမ်သင်ခန်းစာများနှင့် ပျော်ရွှင်ဖွယ် ဉာဏ်စမ်းမေးခွန်းများကို ဒီနေရာမှာ လေ့လာနိုင်ပါတယ်။</p>
+      <p>ဒုအာများ၊ သင်ခန်းစာများနှင့် ဉာဏ်စမ်းမေးခွန်းများကို လေ့လာနိုင်ပါတယ်။</p>
     </div>
     <div class="menu-grid">
-      <button class="menu-card" onclick="showSection('sec-duas')"><h3>နေ့စဉ် ဒုအာများ</h3><p>Daily Duas</p></button>
-      <button class="menu-card" onclick="showSection('sec-lessons')"><h3>သင်ခန်းစာများ</h3><p>Islamic Lessons</p></button>
-      <button class="menu-card" onclick="showSection('sec-videos')"><h3>ဗီဒီယိုများ</h3><p>Learning Videos</p></button>
-      <button class="menu-card" onclick="showSection('sec-quizlist')"><h3>ဉာဏ်စမ်းမေးခွန်းများ</h3><p>Fun Quiz</p></button>
-      <button class="menu-card" onclick="showSection('sec-premium')"><h3>Premium Lessons</h3><p>အထူးသင်ခန်းစာများ</p></button>
-      <button class="menu-card" onclick="showSection('sec-about')"><h3>MKM အကြောင်း</h3><p>About MKM</p></button>
+      <button class="menu-card duas" onclick="showSection('sec-duas')"><span class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span><h3>နေ့စဉ် ဒုအာများ</h3><p>Daily Duas</p></button>
+      <button class="menu-card lessons" onclick="showSection('sec-lessons')"><span class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span><h3>သင်ခန်းစာများ</h3><p>Islamic Lessons</p></button>
+      <button class="menu-card videos" onclick="showSection('sec-videos')"><span class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></span><h3>ဗီဒီယိုများ</h3><p>Learning Videos</p></button>
+      <button class="menu-card quiz" onclick="showSection('sec-quizlist')"><span class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span><h3>ဉာဏ်စမ်းမေးခွန်းများ</h3><p>Fun Quiz</p></button>
+    </div>
+    <div class="parents-label">မိဘများအတွက်</div>
+    <div class="menu-grid parents-grid">
+      <button class="menu-card" onclick="showSection('sec-premium')"><span class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span><h3>Premium Lessons</h3><p>အထူးသင်ခန်းစာများ</p></button>
+      <button class="menu-card" onclick="showSection('sec-about')"><span class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></span><h3>MKM အကြောင်း</h3><p>About MKM</p></button>
     </div>
   </section>
   <section id="sec-duas" class="hidden">
