@@ -287,7 +287,7 @@ function checkFile(file,kind){
  if(file.size>r.mb*1024*1024)return "ဖိုင်က အရမ်းကြီးပါတယ်။ "+r.mb+" MB အောက်သာ တင်နိုင်ပါတယ်။ ("+(file.size/1024/1024).toFixed(1)+" MB)";
  return null;
 }
-function uploadFile(file,folder,progEl){
+function uploadFile(file,folder,progEl,rtype){
  return new Promise(function(resolve,reject){
   const cl=window.MKM_CLOUDINARY||{};
   if(!cl.cloudName||cl.cloudName==="PASTE_HERE"){reject(new Error("Cloudinary မချိတ်ရသေးပါ။ config.js မှာ cloudName ဖြည့်ပါ။"));return;}
@@ -295,7 +295,11 @@ function uploadFile(file,folder,progEl){
   fd.append("file",file);
   function doUpload(){
    const xhr=new XMLHttpRequest();
-   xhr.open("POST","https://api.cloudinary.com/v1_1/"+cl.cloudName+"/auto/upload");
+   /* rtype: PDF တွေကို "raw" အဖြစ်တင်ရမယ် — "auto" က PDF ကို image အဖြစ်
+      မှတ်ပြီး /image/upload/ URL ပေးတယ်၊ အဲ့ဒီ URL က PDF ဖိုင်ကို
+      ဖွင့်မပေးဘူး (Cloudinary 401 "deny or ACL failure")။ MP3/ပုံတွေက
+      "auto" နဲ့ အဆင်ပြေတယ်။ */
+   xhr.open("POST","https://api.cloudinary.com/v1_1/"+cl.cloudName+"/"+(rtype||"auto")+"/upload");
    xhr.upload.onprogress=function(e){if(e.lengthComputable&&progEl){progEl.classList.remove("hidden");progEl.firstElementChild.style.width=Math.round(e.loaded/e.total*100)+"%";}};
    xhr.onload=function(){
     try{
@@ -552,7 +556,7 @@ async function saveLesson(status){
    const up=await uploadFile(img,"images",document.getElementById("lProg"));imageURL=up.url;imagePath=up.path;}
   const pf=document.getElementById("lFile").files[0];
   if(pf){const err=checkFile(pf,"pdf");if(err){setStatus(err,true);return;}
-   const up=await uploadFile(pf,"files",document.getElementById("lProg"));fileURL=up.url;fileName=pf.name;lessonFilePath=up.path;}
+   const up=await uploadFile(pf,"files",document.getElementById("lProg"),"raw");fileURL=up.url;fileName=pf.name;lessonFilePath=up.path;}
   const data={title:title,category:category,body:body,imageUrl:imageURL,imagePath:imagePath,
    fileUrl:fileURL,fileName:fileName,filePath:lessonFilePath,status:status,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
   if(editingLessonId){await db.collection("lessons").doc(editingLessonId).update(data);}
