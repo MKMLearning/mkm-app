@@ -1,3 +1,4 @@
+<!-- MKM Admin v6.1.4 — 2026-12-12: Stats (visits) + Roles (admin/moderator) -->
 <!doctype html>
 <html lang="my">
 <head>
@@ -43,6 +44,17 @@ audio,video{width:100%;margin:8px 0}
 .thumb{width:100%;border-radius:12px;margin:8px 0}
 .modal{position:fixed;inset:0;background:#0008;display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}
 .modal .box{background:white;border-radius:18px;padding:20px;max-width:420px;width:100%}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.stat{background:#f4f8f5;border-radius:14px;padding:12px}
+.stat b{font-size:22px;display:block;color:var(--deep)}
+.stat span{font-size:13px;color:#597166}
+.bar-row{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:13px}
+.bar-row .bl{width:88px;color:#597166;flex:none}
+.bar-row .bt{flex:1;height:12px;background:#e3efe7;border-radius:6px;overflow:hidden}
+.bar-row .bt>div{height:100%;background:var(--green)}
+.bar-row .bv{width:44px;text-align:right;flex:none}
+/* Moderator: content list ထဲက ဖျက်ခလုတ် မမြင်ရပါ (Rules ကလည်း ကာထားပါတယ်) */
+body.moderator #duaList button.danger,body.moderator #lessonList button.danger,body.moderator #videoList button.danger,body.moderator #quizList button.danger{display:none!important}
 footer{text-align:center;color:#71857a;font-size:12px;padding:20px}
 </style>
 </head>
@@ -77,7 +89,9 @@ footer{text-align:center;color:#71857a;font-size:12px;padding:20px}
       <button data-tab="lessons" onclick="showTab('lessons')">သင်ခန်းစာ</button>
       <button data-tab="videos" onclick="showTab('videos')">ဗီဒီယို</button>
       <button data-tab="quizzes" onclick="showTab('quizzes')">Quiz</button>
-      <button data-tab="backup" onclick="showTab('backup')">Backup</button>
+      <button data-tab="stats" data-admin-only onclick="showTab('stats')">စာရင်း</button>
+      <button data-tab="roles" data-admin-only onclick="showTab('roles')">Role များ</button>
+      <button data-tab="backup" data-admin-only onclick="showTab('backup')">Backup</button>
     </div>
     <div class="status" id="adminStatus"></div>
 
@@ -204,6 +218,35 @@ footer{text-align:center;color:#71857a;font-size:12px;padding:20px}
         <div class="row"><button class="secondary" onclick="restoreBackup()">Restore လုပ်မည်</button></div>
       </div>
     </div>
+
+    <!-- Stats (Admin only) -->
+    <div id="tab-stats" class="tabpage hidden">
+      <div class="card">
+        <h2>ဝင်ကြည့်စာရင်း</h2>
+        <p class="small">App ဖွင့်တိုင်း နာမည်မပါ၊ ဖုန်းတစ်လုံးကို ကျပန်းနံပါတ်တစ်ခုပဲ မှတ်ပါတယ်။ အောက်က ဂဏန်းတွေက နောက်ဆုံး visit 1000 ကြိမ် အပေါ် တွက်ထားတာပါ။ အချိန်တွေက မြန်မာစံတော်ချိန် (UTC+6:30) ပါ။</p>
+        <div class="row"><button onclick="loadStats()">ပြန်ဖတ်မည်</button></div>
+        <div id="statsBox"><p class="small">ဖတ်နေသည်…</p></div>
+      </div>
+      <div class="card">
+        <h3>နောက်ဆုံး ဝင်ချိန် ၂၀</h3>
+        <div id="recentVisits"></div>
+      </div>
+    </div>
+
+    <!-- Roles (Admin only) -->
+    <div id="tab-roles" class="tabpage hidden">
+      <div class="card">
+        <h2>Role များ</h2>
+        <p class="small">Admin က အကုန်လုပ်နိုင်တယ်။ Moderator က စာတွေ (ဒုအာ/သင်ခန်းစာ/ဗီဒီယို/Quiz) ပြင်/တင် (Publish) ပဲ လုပ်နိုင်တယ် — ဖျက်၊ Backup/Restore၊ Role ပေးတာ မရပါ။ Moderator အသစ်ကို Role မပေးခင် Firebase console (Authentication → Add user) မှာ သူ့အကောင့် အရင် ဖွင့်ပေးရမယ်။</p>
+        <div id="rolesList"></div>
+      </div>
+      <div class="card">
+        <h3>Role အသစ် ပေးမည်</h3>
+        <label>Email (အသေးစာလုံးနဲ့ ရိုက်ပါ)</label><input type="email" id="roleEmail" placeholder="moderator@example.com">
+        <label>Role</label><select id="roleSelect"><option value="moderator">Moderator — ပြင်/တင်ပဲ</option><option value="admin">Admin — အကုန်</option></select>
+        <div class="row"><button onclick="addRole()">Role ပေးမည်</button></div>
+      </div>
+    </div>
   </section>
 
   <!-- Confirm modal -->
@@ -250,23 +293,56 @@ function doLogin(){
  });
 }
 function doLogout(){if(auth)auth.signOut()}
-function onAuth(user){
- if(user&&user.email===window.MKM_ADMIN_EMAIL){
-  document.getElementById("loginView").classList.add("hidden");
-  document.getElementById("adminView").classList.remove("hidden");
-  document.getElementById("adminWho").textContent="ဝင်ထားသူ: "+user.email;
-  loadAllLists();
- }else{
+/* ============ Auth + Roles ============ */
+let currentRole="", currentUser=null;
+function isAdmin(){return currentRole==="admin"}
+function applyRoleUI(){
+ document.querySelectorAll("[data-admin-only]").forEach(function(el){
+  el.classList.toggle("hidden",!isAdmin());
+ });
+ document.body.classList.toggle("moderator",!isAdmin());
+}
+async function onAuth(user){
+ currentUser=user||null;
+ if(!user){
+  currentRole="";
   document.getElementById("adminView").classList.add("hidden");
   document.getElementById("loginView").classList.remove("hidden");
-  if(user)setLoginStatus("ဒီ Email က Admin မဟုတ်ပါ။ ("+user.email+")",true);
+  return;
+ }
+ const email=(user.email||"").toLowerCase();
+ let role="";
+ if(email===(window.MKM_ADMIN_EMAIL||"").toLowerCase()){
+  role="admin"; /* ပိုင်ရှင် အကောင့် — roles doc မရှိသေးရင်တောင် Admin */
+ }else{
+  try{
+   const rdoc=await db.collection("roles").doc(email).get();
+   if(rdoc.exists)role=rdoc.data().role||"";
+  }catch(e){role="";}
+ }
+ if(role==="admin"||role==="moderator"){
+  currentRole=role;
+  document.getElementById("loginView").classList.add("hidden");
+  document.getElementById("adminView").classList.remove("hidden");
+  document.getElementById("adminWho").textContent="ဝင်ထားသူ: "+user.email+" ("+(role==="admin"?"Admin":"Moderator")+")";
+  applyRoleUI();
+  loadAllLists();
+ }else{
+  currentRole="";
+  document.getElementById("adminView").classList.add("hidden");
+  document.getElementById("loginView").classList.remove("hidden");
+  setLoginStatus("ဒီ Email က Admin/Moderator မဟုတ်ပါ။ ("+user.email+")",true);
  }
 }
 /* ============ Tabs ============ */
 function showTab(name){
+ const adminTabs=["stats","roles","backup"];
+ if(adminTabs.indexOf(name)!==-1&&!isAdmin()){setStatus("ဒီ tab ကို Admin ပဲ ကြည့်နိုင်ပါတယ်။",true);return;}
  document.querySelectorAll(".tabs button").forEach(function(b){b.classList.toggle("active",b.dataset.tab===name)});
  document.querySelectorAll(".tabpage").forEach(function(p){p.classList.add("hidden")});
  document.getElementById("tab-"+name).classList.remove("hidden");
+ if(name==="stats")loadStats();
+ if(name==="roles")loadRoles();
 }
 /* ============ Confirm modal ============ */
 let confirmFn=null;
@@ -354,6 +430,7 @@ async function deleteCloudinaryFile(publicId,resourceType){
  }catch(e){setStatus("Cloudinary ဖိုင် ဖျက်မရပါ ("+e.message+") — Firestore data ကတော့ ဖျက်ပြီးပါပြီ။",true)}
 }
 async function deleteItem(col,id,label){
+ if(!isAdmin()){setStatus("ဖျက်ဖို့ Admin ဖြစ်ရပါမယ်။",true);return;}
  askConfirm("ဖျက်မှာလား","“"+label+"” ကို ဖျက်ပါမယ်။ ပြန်မရနိုင်ပါ။",async function(){
   try{
    const doc=await db.collection(col).doc(id).get();const d=doc.exists?doc.data():{};
@@ -791,6 +868,7 @@ async function saveQuiz(status){
  }catch(e){setStatus("သိမ်းမရပါ။ ("+e.message+")",true)}
 }
 function deleteQuiz(id,label){
+ if(!isAdmin()){setStatus("ဖျက်ဖို့ Admin ဖြစ်ရပါမယ်။",true);return;}
  askConfirm("ဖျက်မှာလား","“"+label+"” Quiz နဲ့ သူ့မေးခွန်းအားလုံးကို ဖျက်ပါမယ်။ ပြန်မရနိုင်ပါ။",async function(){
   try{
    const qs=await db.collection("quizzes").doc(id).collection("questions").get();
@@ -831,6 +909,7 @@ async function exportBackup(){
  }catch(e){setStatus("Backup ထုတ်မရပါ။ ("+e.message+")",true)}
 }
 async function restoreBackup(){
+ if(!isAdmin()){setStatus("Restore ကို Admin ပဲ လုပ်နိုင်ပါတယ်။",true);return;}
  const f=document.getElementById("restoreFile").files[0];
  if(!f){setStatus("Backup JSON ဖိုင် အရင်ရွေးပါ။",true);return;}
  let data;
@@ -897,6 +976,124 @@ async function seedDuas(){
    }catch(e){setStatus("မအောင်မြင်ပါ။ ("+e.message+")",true)}
   });
  }catch(e){setStatus("မအောင်မြင်ပါ။ ("+e.message+")",true)}
+}
+/* ============ Stats (Admin only) ============ */
+function rangoonDate(ts){
+ let ms=0;
+ if(ts&&typeof ts.toMillis==="function")ms=ts.toMillis();
+ else if(ts instanceof Date)ms=ts.getTime();
+ else if(typeof ts==="number")ms=ts;
+ else return null;
+ return new Date(ms+6.5*3600*1000); /* UTC+6:30 အဖြစ် ပြောင်း, UTC methods နဲ့ ဖတ်မယ် */
+}
+function fmtVisitTime(ts){
+ const d=rangoonDate(ts);if(!d)return "—";
+ const p=function(n){return String(n).padStart(2,"0")};
+ return d.getUTCFullYear()+"-"+p(d.getUTCMonth()+1)+"-"+p(d.getUTCDate())+" "+p(d.getUTCHours())+":"+p(d.getUTCMinutes());
+}
+function dayKeyOf(ts){const d=rangoonDate(ts);if(!d)return "";const p=function(n){return String(n).padStart(2,"0")};return d.getUTCFullYear()+"-"+p(d.getUTCMonth()+1)+"-"+p(d.getUTCDate())}
+function barRows(entries,formatLabel){
+ if(!entries.length)return '<p class="small">မရှိသေးပါ။</p>';
+ let max=0;entries.forEach(function(e){if(e[1]>max)max=e[1]});
+ return entries.map(function(e){
+  const w=max?Math.round(e[1]/max*100):0;
+  return '<div class="bar-row"><span class="bl">'+esc(formatLabel(e[0]))+'</span><span class="bt"><div style="width:'+w+'%"></div></span><span class="bv">'+e[1]+'</span></div>';
+ }).join("");
+}
+async function loadStats(){
+ if(!isAdmin())return;
+ const box=document.getElementById("statsBox");
+ const recent=document.getElementById("recentVisits");
+ box.innerHTML='<p class="small">ဖတ်နေသည်…</p>';
+ recent.innerHTML="";
+ try{
+  const snap=await db.collection("visits").orderBy("ts","desc").limit(1000).get();
+  const docs=[];snap.forEach(function(doc){docs.push(doc.data())});
+  const nowR=rangoonDate(Date.now());
+  const todayMid=Date.UTC(nowR.getUTCFullYear(),nowR.getUTCMonth(),nowR.getUTCDate());
+  const uniq=new Set();let today=0,d7=0,d30=0;
+  const byDay={},byHour={};
+  for(let h=0;h<24;h++)byHour[h]=0;
+  docs.forEach(function(d){
+   if(d.v)uniq.add(d.v);
+   if(!d.ts)return;
+   const dk=dayKeyOf(d.ts);
+   byDay[dk]=(byDay[dk]||0)+1;
+   const hd=rangoonDate(d.ts);if(hd)byHour[hd.getUTCHours()]++;
+   const dd=rangoonDate(d.ts);
+   const diffDays=Math.floor((todayMid-Date.UTC(dd.getUTCFullYear(),dd.getUTCMonth(),dd.getUTCDate()))/(24*3600*1000));
+   if(diffDays===0)today++;
+   if(diffDays>=0&&diffDays<7)d7++;
+   if(diffDays>=0&&diffDays<30)d30++;
+  });
+  const dayEntries=Object.keys(byDay).sort().slice(-14).map(function(k){return [k,byDay[k]]});
+  const hourEntries=[];for(let h=0;h<24;h++)hourEntries.push([h,byHour[h]]);
+  const capped=docs.length>=1000;
+  box.innerHTML='<div class="stat-grid">'
+   +'<div class="stat"><b>'+docs.length+(capped?"+":"")+'</b><span>စုစုပေါင်း ဝင်ကြည့်မှု'+(capped?" (နောက်ဆုံး 1000 ပဲ)":"")+'</span></div>'
+   +'<div class="stat"><b>'+uniq.size+'</b><span>လူဦးရေ (ဖုန်းအရေအတွက်)</span></div>'
+   +'<div class="stat"><b>'+today+'</b><span>ဒီနေ့</span></div>'
+   +'<div class="stat"><b>'+d7+'</b><span>နောက် ၇ ရက်</span></div>'
+   +'<div class="stat"><b>'+d30+'</b><span>နောက် ၃၀ ရက်</span></div>'
+   +'</div>'
+   +'<h3>နေ့အလိုက် (နောက် ၁၄ ရက်)</h3>'+barRows(dayEntries,function(k){return k.slice(5)})
+   +'<h3>အချိန်အလိုက် (နာရီ)</h3>'+barRows(hourEntries,function(h){return (h<10?"0":"")+h+":00"});
+  let rh="";
+  docs.slice(0,20).forEach(function(d){rh+='<p class="small">'+fmtVisitTime(d.ts)+'</p>'});
+  recent.innerHTML=rh||'<p class="small">မရှိသေးပါ။</p>';
+ }catch(e){
+  box.innerHTML='<p class="small">ဖတ်မရပါ။ ('+esc(e.message)+')</p>';
+ }
+}
+/* ============ Roles (Admin only) ============ */
+async function loadRoles(){
+ if(!isAdmin())return;
+ const box=document.getElementById("rolesList");
+ box.innerHTML='<p class="small">ဖတ်နေသည်…</p>';
+ try{
+  const owner=(window.MKM_ADMIN_EMAIL||"").toLowerCase();
+  let h='<div class="item"><h3>'+esc(window.MKM_ADMIN_EMAIL||"")+' <span class="badge pub">Admin</span></h3><p class="small">ပိုင်ရှင် — ဖျက်/ပြောင်း မရပါ။</p></div>';
+  const snap=await db.collection("roles").get();
+  snap.forEach(function(doc){
+   const d=doc.data();const email=String(d.email||doc.id||"").toLowerCase();
+   if(email===owner)return; /* ပိုင်ရှင်ကို အပေါ်မှာ ပြပြီးသား */
+   h+='<div class="item"><h3>'+esc(email)+' <span class="badge '+(d.role==="admin"?"pub":"draft")+'">'+(d.role==="admin"?"Admin":"Moderator")+'</span></h3>'
+   +'<p class="small">Role ပေးထားသူ: '+esc(d.createdBy||"—")+'</p>'
+   +'<div class="row"><button class="secondary" onclick="changeRole(\''+esc(email)+'\',\''+(d.role==="admin"?"moderator":"admin")+'\')">'
+   +(d.role==="admin"?"Moderator ပြောင်းမည်":"Admin ပြောင်းမည်")+'</button>'
+   +'<button class="danger" onclick="removeRole(\''+esc(email)+'\')">Role ဖျက်မည်</button></div></div>';
+  });
+  box.innerHTML=h;
+ }catch(e){box.innerHTML='<p class="small">ဖတ်မရပါ။ ('+esc(e.message)+')</p>'}
+}
+async function addRole(){
+ if(!isAdmin())return;
+ const email=document.getElementById("roleEmail").value.trim().toLowerCase();
+ const role=document.getElementById("roleSelect").value;
+ if(!email||email.indexOf("@")===-1||email.indexOf(".")===-1){setStatus("Email မှန်ကန်စွာ ရိုက်ပါ။",true);return;}
+ if(email===(window.MKM_ADMIN_EMAIL||"").toLowerCase()){setStatus("ဒီ Email က ပိုင်ရှင် Admin ဖြစ်ပြီးသားပါ။",true);return;}
+ if(!currentUser){setStatus("အရင် ဝင်ပါ။",true);return;}
+ try{
+  await db.collection("roles").doc(email).set({email:email,role:role,createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:currentUser.email||""});
+  setStatus("Role ပေးပြီးပါပြီ။ "+email+" ကို "+(role==="admin"?"Admin":"Moderator")+" အဖြစ် သတ်မှတ်လိုက်ပါပြီ။ သူ့အကောင့် Firebase console မှာ ရှိမှ Admin ထဲ ဝင်နိုင်ပါမယ်။");
+  document.getElementById("roleEmail").value="";
+  loadRoles();
+ }catch(e){setStatus("Role ပေးမရပါ။ ("+e.message+")",true)}
+}
+function changeRole(email,newRole){
+ if(!isAdmin())return;
+ askConfirm("Role ပြောင်းမှာလား","“"+email+"” ကို "+(newRole==="admin"?"Admin":"Moderator")+" အဖြစ် ပြောင်းပါမယ်။",async function(){
+  try{await db.collection("roles").doc(email).update({role:newRole,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});setStatus("Role ပြောင်းပြီးပါပြီ။");loadRoles();}
+  catch(e){setStatus("ပြောင်းမရပါ။ ("+e.message+")",true)}
+ });
+}
+function removeRole(email){
+ if(!isAdmin())return;
+ if(currentUser&&email===String(currentUser.email||"").toLowerCase()){setStatus("ကိုယ့်ကိုယ်ကို Role ဖျက်မရပါ။",true);return;}
+ askConfirm("Role ဖျက်မှာလား","“"+email+"” ရဲ့ Role ကို ဖျက်ပါမယ်။ သူ Admin ထဲ ဝင်မရတော့ပါ။",async function(){
+  try{await db.collection("roles").doc(email).delete();setStatus("Role ဖျက်ပြီးပါပြီ။");loadRoles();}
+  catch(e){setStatus("ဖျက်မရပါ။ ("+e.message+")",true)}
+ });
 }
 /* ============ Init ============ */
 document.getElementById("loginEmail").value=window.MKM_ADMIN_EMAIL||"";

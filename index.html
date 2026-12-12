@@ -1,3 +1,4 @@
+<!-- MKM v6.1.4 — 2026-12-12: anonymous visit logging for Admin Stats (roles: admin.html) -->
 <!doctype html>
 <html lang="my">
 <head>
@@ -354,7 +355,24 @@ function answerQuiz(btn,i){
   }
  },1400);
 }
+/* ---- v6.1.4: App ဖွင့်တိုင်း anonymous visit တစ်ခု မှတ်ခြင်း (Admin Stats အတွက်) ----
+   နာမည် / Telegram အချက်အလက် ဘာမှ မမှတ်ပါ — ဖုန်းတစ်လုံးကို ကျပန်းနံပါတ်တစ်ခုပဲ
+   (localStorage မှာ သိမ်း) နဲ့ ဖွင့်ချိန်ပဲ မှတ်ပါတယ်။ မှတ်မရရင် app ကို မထိခိုက်စေပါ။ */
+function getVisitId(){
+ try{
+  let id=localStorage.getItem("mkm_vid");
+  if(!id){id="v_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,10);localStorage.setItem("mkm_vid",id);}
+  return id;
+ }catch(e){return "v_"+Math.random().toString(36).slice(2,10);}
+}
+async function logVisit(){
+ if(!firebaseReady())return;
+ try{
+  await firebase.firestore().collection("visits").add({v:getVisitId(),ts:firebase.firestore.FieldValue.serverTimestamp(),p:"home"});
+ }catch(e){/* stats မရရင် app ကို မထိခိုက်စေနဲ့ */}
+}
 loadPublished();
+logVisit();
 </script>
 </body>
 </html>
