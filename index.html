@@ -88,6 +88,7 @@ video{width:100%;border-radius:12px;margin:8px 0}
     <div class="parents-label">မိဘများအတွက်</div>
     <div class="menu-grid parents-grid">
       <button class="menu-card" onclick="showSection('sec-premium')"><span class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span><h3>Premium Lessons</h3><p>အထူးသင်ခန်းစာများ</p></button>
+      <button class="menu-card" onclick="showSection('sec-birthday')"><span class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/><path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1"/><path d="M2 21h20"/><path d="M7 8v3"/><path d="M12 8v3"/><path d="M17 8v3"/><path d="M7 4h.01"/><path d="M12 4h.01"/><path d="M17 4h.01"/></svg></span><h3>အမှတ်တရ Video ဖန်တီးမယ်</h3><p>စိတ်ကြိုက်ဖန်တီးနိုင်သည်</p></button>
       <button class="menu-card" onclick="showSection('sec-about')"><span class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></span><h3>MKM အကြောင်း</h3><p>About MKM</p></button>
     </div>
   </section>
@@ -129,6 +130,24 @@ video{width:100%;border-radius:12px;margin:8px 0}
       <h2>Premium Lessons</h2>
       <p class="small">အထူးသင်ခန်းစာများ</p>
       <p>Premium သင်ခန်းစာများ မကြာမီ လာမည်။</p>
+    </div>
+  </section>
+  <section id="sec-birthday" class="hidden">
+    <div class="row"><button class="secondary" onclick="goHome()">← နောက်သို့</button></div>
+    <div class="card">
+      <h2>🎞️ အမှတ်တရ Video လေးများ</h2>
+      <p>ကလေးတို့ရဲ့ အဖိုးတန်အချိန်လေးတွေကို လှပတဲ့ Video အမှတ်တရများအဖြစ် ဖန်တီးပေးလိုက်ပါ။</p>
+      <p>🎂 မွေးနေ့အမှတ်တရ Video<br>
+      💖 သားသား၊ မီးမီးတို့အတွက် နာမည်ပါ Personalized Video<br>
+      👨‍👩‍👧 မိသားစုအမှတ်တရ Video<br>
+      🌙 အစ္စလာမ့်ဆန်သော ကလေးပညာပေး Video<br>
+      🎁 ချစ်ရသူများအတွက် အထူးလက်ဆောင် Video</p>
+      <p>ကလေးတို့ရဲ့ နာမည်၊ ဓာတ်ပုံနှင့် အမှတ်တရများကို ပေါင်းစပ်ပြီး တစ်ဦးတည်းအတွက် သီးသန့်ဖန်တီးပေးပါသည်။</p>
+      <p><strong>ဒီနေ့ရဲ့ အမှတ်တရလေးတွေက မနက်ဖြန်မှာ ပြန်လည်ကြည့်ရှုရမယ့် အဖိုးတန်ရတနာလေးတွေပါ။</strong></p>
+      <p>📩 စိတ်ကြိုက် Video ဖန်တီးရန် ဆက်သွယ်မှာယူနိုင်ပါသည်။</p>
+      <div class="row">
+        <a class="linkbtn" href="https://t.me/muslimkidsmyanmar_bot" target="_blank" rel="noopener">Telegram မှာ မှာယူရန်</a>
+      </div>
     </div>
   </section>
   <section id="sec-about" class="hidden">
@@ -191,7 +210,7 @@ renderDuas(duas);
 let current=null;
 const player=document.getElementById("player");
 function hideSections(){
- ["home","detail","quiz","sec-duas","sec-lessons","sec-videos","sec-quizlist","sec-premium","sec-about"].forEach(function(id){document.getElementById(id).classList.add("hidden")});
+ ["home","detail","quiz","sec-duas","sec-lessons","sec-videos","sec-quizlist","sec-premium","sec-birthday","sec-about"].forEach(function(id){document.getElementById(id).classList.add("hidden")});
 }
 function showSection(id){
  hideSections();
