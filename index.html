@@ -1,4 +1,4 @@
-<!-- MKM v6.1.9 — 2026-12-19: Premium Lessons menu card hidden (display:none, code kept); free-app/services direction -->
+<!-- MKM v6.2.0 — 2026-12-19: order button link fix (Telegram Mini App openTelegramLink + APK WebView plain href); Premium Lessons still hidden -->
 <!doctype html>
 <html lang="my">
 <head>
@@ -146,7 +146,7 @@ video{width:100%;border-radius:12px;margin:8px 0}
       <p><strong>ဒီနေ့ရဲ့ အမှတ်တရလေးတွေက မနက်ဖြန်မှာ ပြန်လည်ကြည့်ရှုရမယ့် အဖိုးတန်ရတနာလေးတွေပါ။</strong></p>
       <p>📩 စိတ်ကြိုက် Video ဖန်တီးရန် ဆက်သွယ်မှာယူနိုင်ပါသည်။</p>
       <div class="row">
-        <a class="linkbtn" href="https://t.me/muslimkidsmyanmar_bot" target="_blank" rel="noopener">Telegram မှာ မှာယူရန်</a>
+        <a class="linkbtn" href="https://t.me/muslimkidsmyanmar_bot" onclick="return openOrderBot(event)">Telegram မှာ မှာယူရန်</a>
       </div>
     </div>
   </section>
@@ -187,6 +187,20 @@ video{width:100%;border-radius:12px;margin:8px 0}
   </section>
 </main>
 <footer>© Muslim Kids Myanmar</footer>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>
+/* Order button: inside Telegram use openTelegramLink (target=_blank is a dead click
+   in the Mini App and in the APK WebView); elsewhere follow the plain href so the
+   APK wrapper hands t.me to the Telegram app via ACTION_VIEW. */
+function openOrderBot(e){
+  var url="https://t.me/muslimkidsmyanmar_bot";
+  try{
+    var tg=window.Telegram&&window.Telegram.WebApp;
+    if(tg&&tg.initData&&tg.openTelegramLink){e.preventDefault();tg.openTelegramLink(url);return false;}
+  }catch(err){}
+  return true;
+}
+</script>
 <script src="config.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
