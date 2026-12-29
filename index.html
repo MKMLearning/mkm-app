@@ -1,3 +1,4 @@
+<!-- MKM v6.2.1 cache-fix: onSnapshot realtime (publish တန်းပေါ်) — 2026-12-30 -->
 <!-- MKM v6.2.0 — 2026-12-19: order button link fix (Telegram Mini App openTelegramLink + APK WebView plain href); Premium Lessons still hidden -->
 <!doctype html>
 <html lang="my">
@@ -287,12 +288,13 @@ async function loadPublished(){
  if(!firebaseReady())return;
  try{
   const db=firebase.firestore();
-  const snap=await db.collection("duas").where("status","==","published").orderBy("order").get();
-  if(!snap.empty){
-   const items=[];
-   snap.forEach(function(doc){const d=doc.data();items.push({id:doc.id,title:d.title,arabic:d.arabic,pron:d.pronunciation,meaning:d.meaning,audio:d.audioUrl});});
-   renderDuas(items);
-  }
+  db.collection("duas").where("status","==","published").orderBy("order").onSnapshot(function(snap){
+   if(!snap.empty){
+    const items=[];
+    snap.forEach(function(doc){const d=doc.data();items.push({id:doc.id,title:d.title,arabic:d.arabic,pron:d.pronunciation,meaning:d.meaning,audio:d.audioUrl});});
+    renderDuas(items);
+   }
+  },function(){});
   renderExtras(db);
  }catch(e){/* Database မရရင် မူရင်း content အတိုင်း ဆက်ပြ */}
 }
@@ -320,7 +322,7 @@ function videoEmbedHtml(d){
 }
 async function renderExtras(db){
  try{
-  const ls=await db.collection("lessons").where("status","==","published").orderBy("order").get();
+  db.collection("lessons").where("status","==","published").orderBy("order").onSnapshot(function(ls){
   let html="";
   ls.forEach(function(doc){const d=doc.data();
    html+='<div class="extra-card"><span class="badge">သင်ခန်းစာ'+(d.category?" · "+esc(d.category):"")+'</span><h3>'+esc(d.title)+'</h3>'
@@ -329,10 +331,11 @@ async function renderExtras(db){
    +(d.fileUrl?'<p><a class="linkbtn secondary" href="'+esc(d.fileUrl)+'" target="_blank" rel="noopener">ဖိုင်ဖွင့်ကြည့်ရန်</a></p>':"")
    +'</div>';
   });
-  if(html)document.getElementById("lessonList").innerHTML=html;
+  document.getElementById("lessonList").innerHTML=html;
+ },function(){});
  }catch(e){}
  try{
-  const vs=await db.collection("videos").where("status","==","published").orderBy("order").get();
+  db.collection("videos").where("status","==","published").orderBy("order").onSnapshot(function(vs){
   let html="";
   vs.forEach(function(doc){const d=doc.data();
    html+='<div class="extra-card"><span class="badge">ဗီဒီယို</span><h3>'+esc(d.title)+'</h3>'
@@ -341,15 +344,17 @@ async function renderExtras(db){
    +videoEmbedHtml(d)
    +'</div>';
   });
-  if(html)document.getElementById("videoList").innerHTML=html;
+  document.getElementById("videoList").innerHTML=html;
+ },function(){});
  }catch(e){}
  try{
-  const qs=await db.collection("quizzes").where("status","==","published").orderBy("order").get();
+  db.collection("quizzes").where("status","==","published").orderBy("order").onSnapshot(function(qs){
   let html="";
   qs.forEach(function(doc){const d=doc.data();
    html+='<div class="extra-card"><span class="badge">Quiz'+(d.category?" · "+esc(d.category):"")+'</span><h3>'+esc(d.title)+'</h3><p><button onclick="startQuiz(\''+doc.id+'\',\''+esc(d.title).replace(/'/g,"")+'\')">စတင်ဖြေဆိုမည်</button></p></div>';
   });
-  if(html)document.getElementById("quizList").innerHTML=html;
+  document.getElementById("quizList").innerHTML=html;
+ },function(){});
  }catch(e){}
 }
 let quizQs=[],quizIdx=0,quizScore=0;
