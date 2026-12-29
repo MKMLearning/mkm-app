@@ -1,4 +1,4 @@
-<!-- MKM v6.2.4 quiz-main-box deployed: ONE main box per category titled '<category> မေးခွန်းများ', whole box tap enters, questions auto continuous — 2026-12-30 -->
+<!-- MKM v6.2.5 cache-bust (network-first sw.js) + quiz-main-box: ONE main box per category titled '<category> မေးခွန်းများ', whole box tap enters, questions auto continuous — 2026-12-30 -->
 
 <!-- MKM v6.2.3 quiz-group-fix: one card per category, continuous questions 1/N, group score, stay-on-question red/green — 2026-12-30 -->
 <!-- MKM v6.2.1 cache-fix: onSnapshot realtime (publish တန်းပေါ်) — 2026-12-30 -->
@@ -9,6 +9,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f6b50">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -527,6 +530,9 @@ async function logVisit(){
 }
 loadPublished();
 logVisit();
+</script>
+<script>
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(function(r){r.update();}).catch(function(){});}
 </script>
 </body>
 </html>
