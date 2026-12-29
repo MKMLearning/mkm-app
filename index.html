@@ -1,4 +1,4 @@
-<!-- MKM v6.2.2 quiz-fix: level-group numbering + per-group score + stay-on-question red/green — 2026-12-30 -->
+<!-- MKM v6.2.3 quiz-group-fix: one card per category, continuous questions 1/N, group score, stay-on-question red/green — 2026-12-30 -->
 <!-- MKM v6.2.1 cache-fix: onSnapshot realtime (publish တန်းပေါ်) — 2026-12-30 -->
 <!-- MKM v6.2.0 — 2026-12-19: order button link fix (Telegram Mini App openTelegramLink + APK WebView plain href); Premium Lessons still hidden -->
 <!doctype html>
@@ -357,7 +357,7 @@ async function renderExtras(db){
   db.collection("quizzes").where("status","==","published").orderBy("order").onSnapshot(function(qs){
   quizListData=[];
   qs.forEach(function(doc){const d=doc.data();
-   quizListData.push({id:doc.id,title:d.title||"",category:String(d.category||"").trim().replace(/\s+/g," ")||"အထွေထွေ",order:d.order||0,questionCount:null});
+   quizListData.push({id:doc.id,title:d.title||"",category:String(d.category||"").normalize("NFC").trim().replace(/\s+/g," ")||"အထွေထွေ",order:d.order||0,questionCount:null});
   });
   renderQuizList();
   /* အုပ်စုရမှတ် စုစုပေါင်း (မေးခွန်းအရေအတွက်) သိဖို့ count ဆွဲပြီး ပြန်ပြ */
@@ -371,67 +371,67 @@ async function renderExtras(db){
 }
 let quizQs=[],quizIdx=0,quizScore=0,quizAnswered=false;
 let currentQuizId="",currentQuizCategory="";
-let quizListData=[],quizListToken=0;
+let quizListData=[],quizListToken=0,quizGroups=[];
 function loadQuizScores(){
  try{return JSON.parse(localStorage.getItem("mkm_quiz_scores")||"{}");}catch(e){return {};}
 }
 function saveQuizScore(){
  try{
   const scores=loadQuizScores();
-  scores[currentQuizId]={score:quizScore,total:quizQs.length,category:currentQuizCategory};
+  /* အုပ်စုတစ်ခုလုံးရမှတ်ကို category အလိုက် သိမ်းသည် (ပြန်ဖြေရင် အစားထိုး၊ နှစ်ခါမပေါင်း) */
+  scores["group:"+currentQuizCategory]={score:quizScore,total:quizQs.length,category:currentQuizCategory};
   localStorage.setItem("mkm_quiz_scores",JSON.stringify(scores));
  }catch(e){}
 }
-function quizGroupScore(items){
- const scores=loadQuizScores();
- let earned=0,total=0,done=0;
+function quizGroupTotal(items){
+ let total=0,known=true;
  items.forEach(function(q){
-  const r=scores[q.id];
-  if(r){earned+=r.score||0;done++;}
-  total+=(q.questionCount!=null?q.questionCount:(r?(r.total||0):0));
+  if(q.questionCount==null)known=false;else total+=q.questionCount;
  });
- return {earned:earned,total:total,done:done};
+ return known?total:null;
 }
-/* Quiz များကို အဆင့်/အမျိုးအစား (category) အုပ်စုအလိုက် ခွဲပြပြီး
-   အုပ်စုထဲမှာ 1, 2, 3, 4 အစဉ်လိုက် နံပါတ်တပ်သည်။ အသစ်ထည့်လိုက်ရင်
-   သူ့ category အုပ်စုထဲကိုပဲ ဝင်ပြီး နောက်နံပါတ် ဖြစ်သွားမည်။ */
+/* Category (အမျိုးအစား) တစ်ခုကို card တစ်ခုတည်းအဖြစ် ပြသည်။
+   ဥပမာ admin မှာ "အခြေခံအဆင့်" category နဲ့ Quiz ၃ ခု ထည့်ထားရင်
+   card ၁ ခုပဲ ပေါ်ပြီး ဝင်ဖြေရင် မေးခွန်းအားလုံး 1/3, 2/3, 3/3 ဆက်တိုက်
+   ဖြေရမည် — ကြားမှာ back နှိပ်စရာ မလိုပါ။ */
 function renderQuizList(){
  const box=document.getElementById("quizList");
  if(!box)return;
- if(!quizListData.length){box.innerHTML='<p class="small">Quiz မရှိသေးပါ။</p>';return;}
+ if(!quizListData.length){quizGroups=[];box.innerHTML='<p class="small">Quiz မရှိသေးပါ။</p>';return;}
  const scores=loadQuizScores();
- const groups=[],byCat={};
+ quizGroups=[];const byCat={};
  quizListData.forEach(function(q){
-  if(!byCat[q.category]){byCat[q.category]=[];groups.push(q.category);}
-  byCat[q.category].push(q);
+  if(!byCat[q.category]){byCat[q.category]={category:q.category,items:[]};quizGroups.push(byCat[q.category]);}
+  byCat[q.category].items.push(q);
  });
  let html="";
- groups.forEach(function(cat){
-  const items=byCat[cat],gs=quizGroupScore(items);
-  html+='<div class="quiz-group"><div class="quiz-group-head"><h3>'+esc(cat)+'</h3>'
-   +'<span class="quiz-group-score">အုပ်စုရမှတ် '+gs.earned+(gs.total?' / '+gs.total:'')
-   +' · ပြီးပြီ '+gs.done+' / '+items.length+'</span></div>';
-  items.forEach(function(q,i){
-   const r=scores[q.id];
-   html+='<div class="extra-card"><span class="badge">Quiz '+(i+1)+'</span><h3>'+(i+1)+'. '+esc(q.title)+'</h3>'
-    +(r?'<p class="small">ရမှတ် '+r.score+' / '+r.total+'</p>':"")
-    +'<p><button onclick="startQuiz(\''+q.id+'\')">စတင်ဖြေဆိုမည်</button></p></div>';
-  });
-  html+='</div>';
+ quizGroups.forEach(function(g,gi){
+  const total=quizGroupTotal(g.items);
+  const r=scores["group:"+g.category];
+  html+='<div class="extra-card"><span class="badge">Quiz · '+esc(g.category)+'</span>'
+   +'<h3>'+esc(g.category)+'</h3>'
+   +(total!=null?'<p class="small">မေးခွန်း '+total+' ခု</p>':"")
+   +(r?'<p class="small">ရမှတ် '+r.score+' / '+r.total+'</p>':"")
+   +'<p><button onclick="startQuizGroup('+gi+')">စတင်ဖြေဆိုမည်</button></p></div>';
  });
  box.innerHTML=html;
 }
-async function startQuiz(id){
+async function startQuizGroup(gi){
  if(!firebaseReady())return;
- const meta=quizListData.filter(function(q){return q.id===id;})[0]||{};
- currentQuizId=id;
- currentQuizCategory=meta.category||"အထွေထွေ";
+ const g=quizGroups[gi];
+ if(!g)return;
+ currentQuizId="";
+ currentQuizCategory=g.category;
  try{
   const db=firebase.firestore();
-  const snap=await db.collection("quizzes").doc(id).collection("questions").orderBy("order").get();
-  quizQs=[];snap.forEach(function(doc){quizQs.push(doc.data())});
+  /* အုပ်စုထဲက Quiz အားလုံးရဲ့ မေးခွန်းများကို အစဉ်လိုက် ဆက်ပြီး တစ်ခုတည်း ဖြစ်အောင် စုသည် */
+  const snaps=await Promise.all(g.items.map(function(q){
+   return db.collection("quizzes").doc(q.id).collection("questions").orderBy("order").get();
+  }));
+  quizQs=[];
+  snaps.forEach(function(snap){snap.forEach(function(doc){quizQs.push(doc.data())});});
   quizIdx=0;quizScore=0;quizAnswered=false;
-  document.getElementById("quizTitle").textContent=meta.title||"Quiz";
+  document.getElementById("quizTitle").textContent=g.category;
   hideSections();
   document.getElementById("quiz").classList.remove("hidden");
   if(!quizQs.length){
@@ -491,12 +491,9 @@ function nextQuestion(){
 function finishQuiz(){
  saveQuizScore();
  renderQuizList();
- const items=quizListData.filter(function(q){return q.category===currentQuizCategory;});
- const gs=quizGroupScore(items);
  document.getElementById("quizProgress").textContent="ပြီးပါပြီ။";
  document.getElementById("quizBody").innerHTML='<h3>ရမှတ်: '+quizScore+' / '+quizQs.length+'</h3>'
-  +'<p class="small">'+esc(currentQuizCategory)+' အုပ်စုရမှတ်: '+gs.earned+(gs.total?' / '+gs.total:'')
-  +' · ပြီးပြီ '+gs.done+' / '+items.length+'</p>'
+  +'<p class="small">'+esc(currentQuizCategory)+' အုပ်စုရမှတ်: '+quizScore+' / '+quizQs.length+'</p>'
   +'<button class="quiz-next" onclick="backFromQuiz()">Quiz စာရင်းသို့ ပြန်သွားမည်</button>';
  document.getElementById("quizStatus").textContent=quizScore===quizQs.length?"အကုန်မှန်ပါတယ်။ တော်လိုက်တာ။ 🎉":"ကောင်းပါတယ်။ ထပ်ကြိုးစားကြည့်ပါ။";
 }
