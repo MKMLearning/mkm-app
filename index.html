@@ -1,3 +1,5 @@
+<!-- MKM v6.2.4 quiz-main-box deployed: ONE main box per category titled '<category> မေးခွန်းများ', whole box tap enters, questions auto continuous — 2026-12-30 -->
+
 <!-- MKM v6.2.3 quiz-group-fix: one card per category, continuous questions 1/N, group score, stay-on-question red/green — 2026-12-30 -->
 <!-- MKM v6.2.1 cache-fix: onSnapshot realtime (publish တန်းပေါ်) — 2026-12-30 -->
 <!-- MKM v6.2.0 — 2026-12-19: order button link fix (Telegram Mini App openTelegramLink + APK WebView plain href); Premium Lessons still hidden -->
@@ -72,6 +74,11 @@ video{width:100%;border-radius:12px;margin:8px 0}
 .quiz-group-head h3{margin:0;color:var(--deep)}
 .quiz-group-score{font-size:13px;font-weight:700;color:var(--deep);white-space:nowrap}
 .quiz-next{width:100%;margin-top:12px;padding:14px}
+.quiz-main-box{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;background:#ffe3d0;color:var(--deep);border:1px solid #f3c9a8;border-radius:18px;padding:20px 18px;margin:12px 0;box-shadow:0 4px 14px rgba(23,76,48,.10)}
+.quiz-main-box:active{filter:brightness(.96)}
+.quiz-main-box h3{margin:0 0 4px;font-size:19px;line-height:1.5;color:var(--deep)}
+.quiz-main-box p{margin:0;font-size:13px;color:#71857a;font-weight:600}
+.quiz-main-arrow{font-size:26px;font-weight:800;color:#c2571b;flex:0 0 auto}
 </style>
 </head>
 <body>
@@ -394,6 +401,10 @@ function quizGroupTotal(items){
    ဥပမာ admin မှာ "အခြေခံအဆင့်" category နဲ့ Quiz ၃ ခု ထည့်ထားရင်
    card ၁ ခုပဲ ပေါ်ပြီး ဝင်ဖြေရင် မေးခွန်းအားလုံး 1/3, 2/3, 3/3 ဆက်တိုက်
    ဖြေရမည် — ကြားမှာ back နှိပ်စရာ မလိုပါ။ */
+function quizGroupTitle(category){
+ const c=String(category||"").trim();
+ return /မေးခွန်းများ$/.test(c)?c:c+" မေးခွန်းများ";
+}
 function renderQuizList(){
  const box=document.getElementById("quizList");
  if(!box)return;
@@ -408,11 +419,12 @@ function renderQuizList(){
  quizGroups.forEach(function(g,gi){
   const total=quizGroupTotal(g.items);
   const r=scores["group:"+g.category];
-  html+='<div class="extra-card"><span class="badge">Quiz · '+esc(g.category)+'</span>'
-   +'<h3>'+esc(g.category)+'</h3>'
-   +(total!=null?'<p class="small">မေးခွန်း '+total+' ခု</p>':"")
-   +(r?'<p class="small">ရမှတ် '+r.score+' / '+r.total+'</p>':"")
-   +'<p><button onclick="startQuizGroup('+gi+')">စတင်ဖြေဆိုမည်</button></p></div>';
+  /* Main box တစ်ခုတည်း — box တစ်ခုလုံး နှိပ်ရင် မေးခွန်းတွေ အလိုအလျောက် ဆက်တိုက်ပေါ်မည်။
+     သီးခြား Quiz card တွေ၊ အတွင်း start button ဖွင့်ကြည့်စရာ မလိုပါ။ */
+  html+='<button class="quiz-main-box" onclick="startQuizGroup('+gi+')" aria-label="'+esc(quizGroupTitle(g.category))+'">'
+   +'<span><h3>'+esc(quizGroupTitle(g.category))+'</h3>'
+   +'<p>'+(total!=null?'မေးခွန်း '+total+' ခု':"မေးခွန်းများ")+(r?' · ရမှတ် '+r.score+' / '+r.total:"")+'</p></span>'
+   +'<span class="quiz-main-arrow">›</span></button>';
  });
  box.innerHTML=html;
 }
@@ -431,7 +443,7 @@ async function startQuizGroup(gi){
   quizQs=[];
   snaps.forEach(function(snap){snap.forEach(function(doc){quizQs.push(doc.data())});});
   quizIdx=0;quizScore=0;quizAnswered=false;
-  document.getElementById("quizTitle").textContent=g.category;
+  document.getElementById("quizTitle").textContent=quizGroupTitle(g.category);
   hideSections();
   document.getElementById("quiz").classList.remove("hidden");
   if(!quizQs.length){
