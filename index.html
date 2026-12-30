@@ -360,7 +360,6 @@ async function renderExtras(db){
    html+='<div class="extra-card"><span class="badge">သင်ခန်းစာ'+(d.category?" · "+esc(d.category):"")+'</span><h3>'+esc(d.title)+'</h3>'
    +(d.imageUrl?'<img class="thumb" src="'+esc(d.imageUrl)+'" alt="">':"")
    +'<div class="lesson-body">'+esc(d.body)+'</div>'
-   +(d.fileUrl?'<p><a class="linkbtn secondary" href="'+esc(d.fileUrl)+'" target="_blank" rel="noopener">ဖိုင်ဖွင့်ကြည့်ရန်</a></p>':"")
    +'</div>';
   });
   document.getElementById("lessonList").innerHTML=html;

@@ -141,9 +141,6 @@ footer{text-align:center;color:#71857a;font-size:12px;padding:20px}
         <label>ပုံ (JPG / PNG)</label><input type="file" id="lImageFile" accept="image/jpeg,image/png" onchange="previewLessonImage()">
         <img id="lImagePrev" class="thumb hidden" alt="">
         <button class="secondary hidden" id="lImageClearBtn" type="button" onclick="clearLessonImage()">✕ ပုံ ဖျက်မည်</button>
-        <label>တွဲဖက်ဖိုင် (PDF)</label><input type="file" id="lFile" accept="application/pdf" onchange="previewLessonFile()">
-        <p class="small" id="lFileName"></p>
-        <button class="secondary hidden" id="lFileClearBtn" type="button" onclick="clearLessonFile()">✕ PDF ဖျက်မည်</button>
         <div class="progress hidden" id="lProg"><div></div></div>
         <div class="row">
           <button class="secondary" onclick="saveLesson('draft')">Draft သိမ်းမည်</button>
@@ -358,8 +355,7 @@ document.getElementById("confirmYes").onclick=function(){const fn=confirmFn;clos
 function checkFile(file,kind){
  const L=window.MKM_UPLOAD_LIMITS||{};
  const limits={audio:{types:["audio/mpeg","audio/mp3"],mb:L.audioMB||20,label:"MP3"},
-  image:{types:["image/jpeg","image/png"],mb:L.imageMB||5,label:"JPG/PNG"},
-  pdf:{types:["application/pdf"],mb:L.fileMB||10,label:"PDF"}};
+  image:{types:["image/jpeg","image/png"],mb:L.imageMB||5,label:"JPG/PNG"}};
  const r=limits[kind];
  if(!r.types.includes(file.type))return "ဖိုင်အမျိုးအစား မမှန်ပါ။ "+r.label+" ဖိုင်ပဲ တင်နိုင်ပါတယ်။";
  if(file.size>r.mb*1024*1024)return "ဖိုင်က အရမ်းကြီးပါတယ်။ "+r.mb+" MB အောက်သာ တင်နိုင်ပါတယ်။ ("+(file.size/1024/1024).toFixed(1)+" MB)";
@@ -373,10 +369,7 @@ function uploadFile(file,folder,progEl,rtype){
   fd.append("file",file);
   function doUpload(){
    const xhr=new XMLHttpRequest();
-   /* rtype: PDF တွေကို "raw" အဖြစ်တင်ရမယ် — "auto" က PDF ကို image အဖြစ်
-      မှတ်ပြီး /image/upload/ URL ပေးတယ်၊ အဲ့ဒီ URL က PDF ဖိုင်ကို
-      ဖွင့်မပေးဘူး (Cloudinary 401 "deny or ACL failure")။ MP3/ပုံတွေက
-      "auto" နဲ့ အဆင်ပြေတယ်။ */
+   /* MP3/ပုံတွေက "auto" နဲ့ တင်တယ်။ */
    xhr.open("POST","https://api.cloudinary.com/v1_1/"+cl.cloudName+"/"+(rtype||"auto")+"/upload");
    xhr.upload.onprogress=function(e){if(e.lengthComputable&&progEl){progEl.classList.remove("hidden");progEl.firstElementChild.style.width=Math.round(e.loaded/e.total*100)+"%";}};
    xhr.onload=function(){
@@ -445,7 +438,6 @@ async function deleteItem(col,id,label){
    const files=[];
    if(d.audioPath)files.push([d.audioPath,"video"]);   /* MP3 က Cloudinary မှာ video အမျိုးအစားပါ */
    if(d.imagePath)files.push([d.imagePath,"image"]);
-   if(d.filePath)files.push([d.filePath,"raw"]);       /* PDF */
    if(d.thumbnailPath)files.push([d.thumbnailPath,"image"]);
    for(const f of files){await deleteCloudinaryFile(f[0],f[1]);}
    setStatus("ဖျက်ပြီးပါပြီ။");loadAllLists();}
@@ -563,7 +555,7 @@ async function saveDua(status){
  }catch(e){setStatus("သိမ်းမရပါ။ ("+e.message+")",true)}
 }
 /* ============ Lessons ============ */
-let editingLessonId=null, lessonImageURL="", lessonImagePath="", lessonFileURL="", lessonFileName="", lessonFilePath="", origLessonImagePath="", origLessonFilePath="";
+let editingLessonId=null, lessonImageURL="", lessonImagePath="", origLessonImagePath="";
 async function loadLessons(){
  const box=document.getElementById("lessonList");if(!box)return;
  try{
@@ -597,11 +589,11 @@ async function moveLesson(id,dir){
  }catch(e){setStatus("ရွှေ့မရပါ။ ("+e.message+")",true)}
 }
 function newLesson(){
- editingLessonId=null;lessonImageURL="";lessonImagePath="";lessonFileURL="";lessonFileName="";lessonFilePath="";origLessonImagePath="";origLessonFilePath="";
+ editingLessonId=null;lessonImageURL="";lessonImagePath="";origLessonImagePath="";
  ["lTitle","lCategory","lBody"].forEach(function(i){document.getElementById(i).value=""});
- document.getElementById("lImageFile").value="";document.getElementById("lFile").value="";
- document.getElementById("lImagePrev").classList.add("hidden");document.getElementById("lFileName").textContent="";
- document.getElementById("lImageClearBtn").classList.add("hidden");document.getElementById("lFileClearBtn").classList.add("hidden");
+ document.getElementById("lImageFile").value="";
+ document.getElementById("lImagePrev").classList.add("hidden");
+ document.getElementById("lImageClearBtn").classList.add("hidden");
  document.getElementById("lessonFormTitle").textContent="သင်ခန်းစာအသစ်";
  document.getElementById("lessonForm").classList.remove("hidden");
 }
@@ -609,16 +601,14 @@ async function editLesson(id){
  try{
   const doc=await db.collection("lessons").doc(id).get();if(!doc.exists)return;
   const d=doc.data();editingLessonId=id;
-  lessonImageURL=d.imageUrl||"";lessonImagePath=d.imagePath||"";lessonFileURL=d.fileUrl||"";lessonFileName=d.fileName||"";lessonFilePath=d.filePath||"";
-  origLessonImagePath=lessonImagePath;origLessonFilePath=lessonFilePath;
+  lessonImageURL=d.imageUrl||"";lessonImagePath=d.imagePath||"";
+  origLessonImagePath=lessonImagePath;
   document.getElementById("lTitle").value=d.title||"";
   document.getElementById("lCategory").value=d.category||"";
   document.getElementById("lBody").value=d.body||"";
-  document.getElementById("lImageFile").value="";document.getElementById("lFile").value="";
+  document.getElementById("lImageFile").value="";
   const img=document.getElementById("lImagePrev");
   if(lessonImageURL){img.src=lessonImageURL;img.classList.remove("hidden");document.getElementById("lImageClearBtn").classList.remove("hidden")}else{img.classList.add("hidden");document.getElementById("lImageClearBtn").classList.add("hidden");}
-  document.getElementById("lFileName").textContent=lessonFileName?("တွဲဖက်ဖိုင် ရှိပြီးသား: "+lessonFileName):"";
-  if(lessonFileURL)document.getElementById("lFileClearBtn").classList.remove("hidden");else document.getElementById("lFileClearBtn").classList.add("hidden");
   document.getElementById("lessonFormTitle").textContent="သင်ခန်းစာပြင်ဆင်ခြင်း";
   document.getElementById("lessonForm").classList.remove("hidden");
   window.scrollTo(0,document.getElementById("lessonForm").offsetTop);
@@ -631,24 +621,11 @@ function previewLessonImage(){
  setStatus("");
  const img=document.getElementById("lImagePrev");img.src=URL.createObjectURL(f);img.classList.remove("hidden");document.getElementById("lImageClearBtn").classList.remove("hidden");
 }
-function previewLessonFile(){
- const f=document.getElementById("lFile").files[0];if(!f)return;
- const err=checkFile(f,"pdf");if(err){setStatus(err,true);document.getElementById("lFile").value="";return;}
- setStatus("");
- document.getElementById("lFileName").textContent="တွဲဖက်ဖိုင်: "+f.name;
- document.getElementById("lFileClearBtn").classList.remove("hidden");
-}
 function clearLessonImage(){
  document.getElementById("lImageFile").value="";
  lessonImageURL="";lessonImagePath="";
  const img=document.getElementById("lImagePrev");img.src="";img.classList.add("hidden");
  document.getElementById("lImageClearBtn").classList.add("hidden");
-}
-function clearLessonFile(){
- document.getElementById("lFile").value="";
- lessonFileURL="";lessonFileName="";lessonFilePath="";
- document.getElementById("lFileName").textContent="";
- document.getElementById("lFileClearBtn").classList.add("hidden");
 }
 async function saveLesson(status){
  const title=document.getElementById("lTitle").value.trim();
@@ -657,21 +634,17 @@ async function saveLesson(status){
  if(!title||!body){setStatus("ခေါင်းစဉ်နဲ့ စာသား ဖြည့်ပါ။",true);return;}
  setStatus("သိမ်းနေသည်…");
  try{
-  let imageURL=lessonImageURL, imagePath=lessonImagePath, fileURL=lessonFileURL, fileName=lessonFileName;
+  let imageURL=lessonImageURL, imagePath=lessonImagePath;
   const img=document.getElementById("lImageFile").files[0];
   if(img){const err=checkFile(img,"image");if(err){setStatus(err,true);return;}
    const up=await uploadFile(img,"images",document.getElementById("lProg"));imageURL=up.url;imagePath=up.path;}
-  const pf=document.getElementById("lFile").files[0];
-  if(pf){const err=checkFile(pf,"pdf");if(err){setStatus(err,true);return;}
-   const up=await uploadFile(pf,"files",document.getElementById("lProg"),"raw");fileURL=up.url;fileName=pf.name;lessonFilePath=up.path;}
   const data={title:title,category:category,body:body,imageUrl:imageURL,imagePath:imagePath,
-   fileUrl:fileURL,fileName:fileName,filePath:lessonFilePath,status:status,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+   status:status,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
   if(editingLessonId){await db.collection("lessons").doc(editingLessonId).update(data);}
   else{data.order=Date.now();data.createdAt=firebase.firestore.FieldValue.serverTimestamp();await db.collection("lessons").add(data);}
-  /* အဟောင်း ပုံ/PDF ကို လဲတာ (သို့) ✕ နဲ့ ဖျက်တာ ဆိုရင် Cloudinary ထဲက အဟောင်းဖိုင်ပါ ဖျက်မယ် (orphan မကျန်စေဖို့) */
+  /* အဟောင်း ပုံကို လဲတာ (သို့) ✕ နဲ့ ဖျက်တာ ဆိုရင် Cloudinary ထဲက အဟောင်းဖိုင်ပါ ဖျက်မယ် (orphan မကျန်စေဖို့) */
   if(origLessonImagePath&&origLessonImagePath!==imagePath)deleteCloudinaryFile(origLessonImagePath,"image");
-  if(origLessonFilePath&&origLessonFilePath!==lessonFilePath)deleteCloudinaryFile(origLessonFilePath,"raw");
-  origLessonImagePath="";origLessonFilePath="";
+  origLessonImagePath="";
   setStatus(status==="published"?"Publish လုပ်ပြီး App မှာ ပေါ်ပါပြီ။":"Draft သိမ်းပြီးပါပြီ။");
   hideLessonForm();loadLessons();
  }catch(e){setStatus("သိမ်းမရပါ။ ("+e.message+")",true)}

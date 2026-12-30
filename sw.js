@@ -1,13 +1,13 @@
-// MKM service worker v6.2.8 — offline shell + media cache + auto-update.
+// MKM service worker v6.2.9 — offline shell + media cache + auto-update.
 // Online: shell network-first (new deploys/content show immediately, no
 // manual cache clear). Offline: app shell + Firebase SDK from cache, and
 // Firestore persistence (index.html) shows last synced content; onSnapshot
 // auto-syncs when connection returns.
-// Media (v6.2.8): Cloudinary images/audio/PDF are cache-first in a separate
+// Media (v6.2.9): Cloudinary images/audio are (PDF excluded) cache-first in a separate
 // cache that survives version bumps, so a file opened once plays/views
 // offline and is not re-downloaded (saves Cloudinary bandwidth).
 // Bump CACHE on every release; MEDIA_CACHE only if its format changes.
-const CACHE = 'mkm-v6.2.8';
+const CACHE = 'mkm-v6.2.9';
 const MEDIA_CACHE = 'mkm-media-v1';
 const MEDIA_MAX_ENTRIES = 200;
 const MEDIA_MAX_BYTES = 30 * 1024 * 1024; // skip caching single files >30MB
@@ -37,11 +37,15 @@ self.addEventListener('install', e => {
 });
 self.addEventListener('activate', e => {
   // Delete old shell caches only — MEDIA_CACHE is kept across versions.
+  // Purge any PDF entries cached by v6.2.8 (PDF removed from Lessons).
   e.waitUntil(caches.keys().then(keys =>
     Promise.all(keys
       .filter(k => k !== CACHE && k !== MEDIA_CACHE)
       .map(k => caches.delete(k)))
-  ).then(() => self.clients.claim()));
+  ).then(() => caches.open(MEDIA_CACHE))
+   .then(async c => { for (const r of await c.keys()) {
+      if (/\.pdf($|\?)/i.test(r.url)) await c.delete(r); } })
+   .then(() => self.clients.claim()));
 });
 
 // ---- Cloudinary media: cache-first, stale-while-revalidate (weekly) ----
@@ -115,7 +119,7 @@ async function handleMedia(e) {
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
-  if (url.hostname === 'res.cloudinary.com') {
+  if (url.hostname === 'res.cloudinary.com' && !/\.pdf$/i.test(url.pathname)) {
     e.respondWith(handleMedia(e).catch(() => fetch(e.request)));
     return;
   }

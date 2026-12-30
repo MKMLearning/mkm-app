@@ -36,9 +36,8 @@ window.MKM_CLOUDINARY = {
   uploadPreset: ""
 };
 
-/* Upload limits — Cloudinary free: MP3, JPG/PNG, PDF only (MP4 video တွေက YouTube Unlisted နဲ့) */
+/* Upload limits — Cloudinary free: MP3, JPG/PNG only (MP4 video တွေက YouTube Unlisted နဲ့) */
 window.MKM_UPLOAD_LIMITS = {
   audioMB: 20,   /* MP3 */
-  imageMB: 5,    /* JPG, PNG */
-  fileMB: 10     /* PDF */
+  imageMB: 5     /* JPG, PNG */
 };
