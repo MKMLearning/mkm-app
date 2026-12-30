@@ -1,7 +1,7 @@
 <!-- MKM v6.2.5 cache-bust (network-first sw.js) + quiz-main-box: ONE main box per category titled '<category> မေးခွန်းများ', whole box tap enters, questions auto continuous — 2026-12-30 -->
 
 <!-- MKM v6.2.3 quiz-group-fix: one card per category, continuous questions 1/N, group score, stay-on-question red/green — 2026-12-30 -->
-<!-- MKM v6.2.1 cache-fix: onSnapshot realtime (publish တန်းပေါ်) — 2026-12-30 -->
+<!-- MKM v6.2.7 offline: SW shell cache + Firestore persistence; online onSnapshot realtime/auto-sync — 2026-12-30 -->
 <!-- MKM v6.2.0 — 2026-12-19: order button link fix (Telegram Mini App openTelegramLink + APK WebView plain href); Premium Lessons still hidden -->
 <!doctype html>
 <html lang="my">
@@ -299,11 +299,27 @@ function firebaseReady(){
   return true;
  }catch(e){return false;}
 }
+/* v6.2.7 offline: Firestore persistence (IndexedDB) — နောက်ဆုံး sync လုပ်ထားတဲ့
+   content ကို internet မရှိလည်း ပြပြီး၊ internet ပြန်ရရင် onSnapshot က
+   အသစ်တွေကို အလိုအလျောက် sync လုပ်ပေးသည်။ enablePersistence ကို
+   Firestore operation မစခင် တစ်ကြိမ်ပဲ ခေါ်ရမည် (ဒီ getDb က အာမခံသည်)။
+   မရရင် (private mode/tab အဟောင်း) online ပုံမှန်အတိုင်း ဆက်အလုပ်လုပ်သည်။ */
+let mkmDbPromise=null;
+function getDb(){
+ if(!firebaseReady())return Promise.resolve(null);
+ if(!mkmDbPromise){
+  const db=firebase.firestore();
+  mkmDbPromise=db.enablePersistence({synchronizeTabs:true})
+   .catch(function(){/* persistence မရလည်း app ဆက်သုံးလို့ရသည် */})
+   .then(function(){return db;});
+ }
+ return mkmDbPromise;
+}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(m){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]})}
 async function loadPublished(){
- if(!firebaseReady())return;
  try{
-  const db=firebase.firestore();
+  const db=await getDb();
+  if(!db)return;
   db.collection("duas").where("status","==","published").orderBy("order").onSnapshot(function(snap){
    if(!snap.empty){
     const items=[];
@@ -432,13 +448,13 @@ function renderQuizList(){
  box.innerHTML=html;
 }
 async function startQuizGroup(gi){
- if(!firebaseReady())return;
  const g=quizGroups[gi];
  if(!g)return;
  currentQuizId="";
  currentQuizCategory=g.category;
  try{
-  const db=firebase.firestore();
+  const db=await getDb();
+  if(!db)throw new Error("no-db");
   /* အုပ်စုထဲက Quiz အားလုံးရဲ့ မေးခွန်းများကို အစဉ်လိုက် ဆက်ပြီး တစ်ခုတည်း ဖြစ်အောင် စုသည် */
   const snaps=await Promise.all(g.items.map(function(q){
    return db.collection("quizzes").doc(q.id).collection("questions").orderBy("order").get();
@@ -523,13 +539,16 @@ function getVisitId(){
  }catch(e){return "v_"+Math.random().toString(36).slice(2,10);}
 }
 async function logVisit(){
- if(!firebaseReady())return;
  /* SECURITY FIX 2026-12-30: တစ်ရက် တစ်ကြိမ်ပဲ မှတ် (spam/quota လျှော့ရန်) */
  try{
   const today=new Date().toLocaleDateString("en-CA"); /* YYYY-MM-DD local */
   if(localStorage.getItem("mkm_visit_day")===today)return;
-  await firebase.firestore().collection("visits").add({v:getVisitId(),ts:firebase.firestore.FieldValue.serverTimestamp(),p:"home"});
+  const db=await getDb();
+  if(!db)return;
+  /* offline ဆို write က queue ထဲ စောင့်နေပြီး online ပြန်ရမှ sync ဖြစ်သည် —
+     နေ့ကို အရင်မှတ်ထားမှ offline ဖွင့်တိုင်း visit ထပ်မစုမိမည် */
   localStorage.setItem("mkm_visit_day",today);
+  await db.collection("visits").add({v:getVisitId(),ts:firebase.firestore.FieldValue.serverTimestamp(),p:"home"});
  }catch(e){/* stats မရရင် app ကို မထိခိုက်စေနဲ့ */}
 }
 loadPublished();
