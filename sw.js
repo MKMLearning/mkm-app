@@ -1,6 +1,6 @@
-// MKM service worker v6.2.5 — network-first so new deploys show immediately.
+// MKM service worker v6.2.6 — network-first so new deploys show immediately.
 // Bump CACHE on every release.
-const CACHE = 'mkm-v6.2.5';
+const CACHE = 'mkm-v6.2.6';
 self.addEventListener('install', e => { self.skipWaiting(); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys =>

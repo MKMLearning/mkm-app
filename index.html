@@ -524,8 +524,12 @@ function getVisitId(){
 }
 async function logVisit(){
  if(!firebaseReady())return;
+ /* SECURITY FIX 2026-12-30: တစ်ရက် တစ်ကြိမ်ပဲ မှတ် (spam/quota လျှော့ရန်) */
  try{
+  const today=new Date().toLocaleDateString("en-CA"); /* YYYY-MM-DD local */
+  if(localStorage.getItem("mkm_visit_day")===today)return;
   await firebase.firestore().collection("visits").add({v:getVisitId(),ts:firebase.firestore.FieldValue.serverTimestamp(),p:"home"});
+  localStorage.setItem("mkm_visit_day",today);
  }catch(e){/* stats မရရင် app ကို မထိခိုက်စေနဲ့ */}
 }
 loadPublished();

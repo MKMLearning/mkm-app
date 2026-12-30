@@ -393,7 +393,7 @@ function uploadFile(file,folder,progEl,rtype){
   }
   if(cl.signUrl){
    /* နည်း (A) Signed Upload — Worker က signature ထုတ်ပေးတယ်၊ Secret က browser ထဲ လုံးဝ မရောက်ဘူး */
-   fetch(cl.signUrl+"?folder="+encodeURIComponent(folder),{method:"GET"})
+   workerAuthHeaders().then(function(h){return fetch(cl.signUrl+"?folder="+encodeURIComponent(folder),{method:"GET",headers:h})})
     .then(function(res){return res.json()})
     .then(function(s){
      if(!s.signature||!s.timestamp||!s.api_key)throw new Error("Signature ရမလာပါ။");
@@ -419,12 +419,18 @@ async function toggleStatus(col,id,cur){
   setStatus(next==="published"?"Publish လုပ်ပြီးပါပြီ။":"Draft ပြန်ပြောင်းပြီးပါပြီ။");loadAllLists();
  }catch(e){setStatus("မအောင်မြင်ပါ။ ("+e.message+")",true)}
 }
+/* SECURITY FIX 2026-12-30: Worker ကို Firebase ID token ပို့ရန် */
+async function workerAuthHeaders(extra){
+ const h=Object.assign({},extra||{});
+ try{ if(currentUser){ h["Authorization"]="Bearer "+await currentUser.getIdToken(); } }catch(e){}
+ return h;
+}
 /* ============ Cloudinary file delete (via signing Worker) ============ */
 async function deleteCloudinaryFile(publicId,resourceType){
  const cl=window.MKM_CLOUDINARY||{};
  if(!publicId||!cl.signUrl)return; /* Worker မရှိရင် ဖိုင်က Cloudinary ထဲ ကျန်နေမယ် — Dashboard ကနေ ကိုယ်တိုင် ဖျက်ရမယ် */
  try{
-  const res=await fetch(cl.signUrl,{method:"POST",headers:{"Content-Type":"application/json"},
+  const res=await fetch(cl.signUrl,{method:"POST",headers:await workerAuthHeaders({"Content-Type":"application/json"}),
    body:JSON.stringify({action:"destroy",public_id:publicId,resource_type:resourceType||"image"})});
   const r=await res.json();if(!res.ok)throw new Error((r&&r.error)||("Delete မအောင်မြင်ပါ"));
  }catch(e){setStatus("Cloudinary ဖိုင် ဖျက်မရပါ ("+e.message+") — Firestore data ကတော့ ဖျက်ပြီးပါပြီ။",true)}
